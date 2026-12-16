@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VayuWatch 360</title>
+<meta name="claude:search" content="VayuWatch 360 is an environmental intelligence workstation for air quality in Delhi, Bengaluru, Mumbai and Chennai, built on CPCB daily data from 2015 to 2020. Users explore a rotating globe of city AQI, pollutant breakdowns, anomaly alerts, model performance and a policy intervention simulator. Dark command-centre look with glowing markers, like a mission control dashboard.">
+<style>
+:root{color-scheme:dark;--bg:#07131f;--bg2:#0b1d2c;--card:#0f2537;--line:#1d3a50;--ink:#e6f2f6;--ink2:#8fa9ba;--acc:#22d3a6;--cy:#38bdf8;--warn:#ff9900;--bad:#ff4d4f;
+--good:#00b050;--sat:#92d050;--mod:#ffd800;--poor:#ff9900;--vp:#ff3b3b;--sev:#c00000}
+:root[data-theme=light]{color-scheme:light;--bg:#eef5f7;--bg2:#e2edf1;--card:#ffffff;--line:#cddde4;--ink:#0b2230;--ink2:#4d6676;--acc:#0a9b78;--cy:#0e7fb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 75% -10%,#0f3a4a55,transparent),var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+.muted{color:var(--ink2)} .num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;display:flex;gap:16px;align-items:center;padding:10px 20px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;font-family:"Space Grotesk",system-ui}
+.brand i{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 200deg,var(--acc),var(--cy),var(--acc));box-shadow:0 0 18px var(--acc);display:inline-block}
+nav{display:flex;gap:4px;overflow-x:auto;order:3;flex:1 1 100%;scrollbar-width:none}
+nav a{flex:none;padding:9px 12px;border-radius:10px;color:var(--ink2);text-decoration:none;white-space:nowrap;font-size:14px;min-height:40px;display:flex;align-items:center}
+nav a:hover{color:var(--ink);background:var(--card)}
+nav a.on{color:var(--bg);background:var(--acc);font-weight:600}
+.city-pick{margin-left:auto;display:flex;gap:6px;align-items:center}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+.status{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+main{max-width:1320px;margin:0 auto;padding:20px}
+section.view{display:none;animation:in .45s ease}
+section.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.card{background:linear-gradient(160deg,color-mix(in srgb,var(--card) 92%,#22d3a6 8%),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+.card h3{font-size:15px;color:var(--ink2);font-weight:600;margin-bottom:10px;font-family:inherit}
+.big{font-size:44px;font-weight:700;font-family:"Space Grotesk",system-ui;line-height:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;color:#0b1726}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vt{font-size:28px;margin:4px 0 4px}.vs{color:var(--ink2);margin:0 0 16px;max-width:900px}
+canvas{display:block;width:100%}
+.tip{position:fixed;pointer-events:none;background:#06121ce8;color:#e6f2f6;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;z-index:50;display:none;max-width:260px}
+.note{font-size:12.5px;color:var(--ink2);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--ink2);font-weight:600}
+.bar{height:10px;border-radius:5px;background:var(--acc)}
+.barrow{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff4d4f88}70%{box-shadow:0 0 0 12px #ff4d4f00}100%{box-shadow:0 0 0 0 #ff4d4f00}}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btn.pri{background:var(--acc);color:#05202a;border-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+</style>
+<header>
+  <div class="brand"><i></i>VayuWatch 360</div>
+  <nav id="nav"></nav>
+  <div class="city-pick"><label for="city" class="muted" style="font-size:13px">City</label><select id="city"></select></div>
+  <span class="status" id="status">Offline · verified pipeline results</span>
+</header>
+<main>
+
+<!-- COMMAND CENTER -->
+<section class="view" id="v-command">
+<style>
+.cc{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:900px){.cc{grid-template-columns:minmax(0,1fr)}}
+.globe-wrap{position:relative;min-height:440px;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 45%,#0e3346,#06121c 70%)}
+#globe{height:600px;cursor:grab;touch-action:none}
+.gl-cap{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;pointer-events:none}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.warn{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:#ff4d4f14;border:1px solid #ff4d4f44;margin-bottom:8px}
+.warn b{color:#ff8a8a}
+.cmp{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ccard{cursor:pointer;transition:transform .2s,border-color .2s}.ccard:hover{transform:translateY(-3px);border-color:var(--acc)}
+.ccard.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 10px 30px #22d3a622}
+</style>
+<h1 class="vt" id="cc-title">Command Center</h1>
+<p class="vs" id="cc-sub"></p>
+<div class="grid cc">
+  <div class="card globe-wrap">
+    <canvas id="globe" height="600" aria-label="3D globe with city AQI markers"></canvas>
+    <div class="gl-cap"><span class="muted" style="font-size:13px">Drag, scroll, click a city · marker = AQI that day</span><span class="muted" style="font-size:13px" id="gl-date"></span></div>
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="grid kpis">
+      <div class="card"><h3>AQI (latest record)</h3><div class="big num" id="k-aqi">–</div><div class="row" style="margin-top:8px"><span class="pill" id="k-cat"></span><span class="muted" id="k-date"></span></div></div>
+      <div class="card"><h3>Dominant pollutant</h3><div class="big" id="k-dom">–</div><div class="muted" id="k-domsub"></div></div>
+      <div class="card"><h3>Model estimate</h3><div class="big num" id="k-est">–</div><div class="muted" id="k-estsub"></div></div>
+      <div class="card"><h3>30-day trend</h3><canvas id="k-spark" height="70"></canvas><div class="muted" id="k-trend"></div></div>
+    </div>
+    <div class="card"><h3>Active warnings · most recent alerts</h3><div id="k-warn"></div></div>
+  </div>
+</div>
+<div class="grid cmp" style="margin-top:16px" id="cmp"></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:16px">
+  <div class="card"><h3>Key insights</h3><ul id="insights" style="margin:0;padding-left:18px;display:grid;gap:8px"></ul></div>
+  <div class="card"><h3>Recommendations for the selected city</h3><div id="recs"></div></div>
+</div>
+</section>
+
+<!-- AQI INTELLIGENCE -->
+<section class="view" id="v-aqi">
+<style>.ai{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:900px){.ai{grid-template-columns:minmax(0,1fr)}}</style>
+<h1 class="vt">AQI Intelligence</h1>
+<p class="vs">Same-day AQI estimation from the pollutants measured that day. Sub-indices use the published CPCB National AQI breakpoints; the estimate comes from the trained model. This is estimation, not forecasting.</p>
+<div class="grid ai">
+  <div class="card"><h3>Pollutant sub-indices (CPCB formula, latest record)</h3><div id="subidx"></div><div class="note">The highest sub-index sets the AQI and names the dominant pollutant. Daily averages approximate the official hourly method.</div></div>
+  <div class="card"><h3>Why the model estimated this value (Shapley contributions)</h3><div id="wf"></div><div class="note">Each bar is how many AQI points a feature pushed the estimate up or down from the average prediction (<span id="basev"></span>). Shapley values were estimated by Monte Carlo permutation sampling.</div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Daily AQI and pollutant history</h3>
+  <div class="row" style="margin-bottom:8px" id="polsel"></div>
+  <canvas id="hist" height="300"></canvas>
+  <div class="note">Hover for values. Days with no recorded AQI are gaps.</div>
+</div>
+</section>
+
+<!-- HOTSPOTS -->
+<section class="view" id="v-hot">
+<style>.hm{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:4px;font-size:14px}.hm div{padding:12px 6px;border-radius:8px;text-align:center;font-weight:600}.hm .h{background:none;color:var(--ink2);font-weight:500}</style>
+<h1 class="vt">Pollution Hotspots</h1>
+<p class="vs">Delhi is a persistent hotspot across every season; Mumbai turns into a winter hotspot. City coordinates are city centres, not individual monitoring stations.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <div class="card"><h3>City ranking · mean AQI 2015–2020</h3><div id="rank"></div></div>
+  <div class="card"><h3>Mean AQI by season</h3><div class="hm" id="heat"></div><div class="note">Winter Dec–Feb · Summer Mar–May · Monsoon Jun–Sep · Post-monsoon Oct–Nov</div></div>
+  <div class="card"><h3>Dominant pollutant · share of days</h3><div id="domshare"></div></div>
+  <div class="card"><h3>Persistent vs temporary</h3><div id="persist"></div><div class="note">Persistent = share of days Poor or worse (AQI &gt; 200). Temporary = alert days, where the city jumps above its own 30-record baseline.</div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Yearly mean AQI</h3><canvas id="yearly" height="260"></canvas></div>
+</section>
+
+<!-- ANOMALY -->
+<section class="view" id="v-anom">
+<h1 class="vt">Anomaly Monitor · Early Deterioration</h1>
+<p class="vs">Rule: z = (AQI − mean of the previous 30 records) / std. An alert fires when z ≥ 2 <b>and</b> AQI rises at least 30 points above the baseline. The current record is excluded from its own baseline; the first 30 records per city are marked "insufficient history". Severity: Elevated z 2–3 · High z 3–4 · Critical z ≥ 4.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))" id="anomk"></div>
+<div class="card" style="margin-top:16px"><h3 id="anom-title">Alert timeline</h3><canvas id="anomc" height="300"></canvas></div>
+<div class="card" style="margin-top:16px"><h3>Alerts and what drove them (top 40 by z, selected city)</h3><div class="scroll"><table class="stack" id="anomt"></table></div></div>
+</section>
+
+<!-- XAI -->
+<section class="view" id="v-xai">
+<h1 class="vt">Explainable AI</h1>
+<p class="vs">What the model relies on, measured two ways. Model importance shows association inside the model, not physical causation; sources still need to be confirmed on the ground.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <div class="card"><h3>Global importance · mean |Shapley value| (AQI points)</h3><div id="gshap"></div></div>
+  <div class="card"><h3>Permutation importance · drop in R² when a feature is shuffled</h3><div id="perm"></div></div>
+  <div class="card"><h3>Pollutant correlation with AQI (Pearson r)</h3><div id="corr"></div></div>
+  <div class="card"><h3>How to read this</h3><ul style="margin:0;padding-left:18px;display:grid;gap:8px" id="xainotes"></ul></div>
+</div>
+</section>
+
+<!-- SIMULATOR -->
+<section class="view" id="v-sim">
+<style>.sim{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+.lever{margin-bottom:14px}.lever .row{justify-content:space-between}.gauge{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.gcol{flex:1;min-width:120px}.gbar{height:200px;border-radius:12px;background:var(--bg2);position:relative;overflow:hidden;border:1px solid var(--line)}
+.gfill{position:absolute;left:0;right:0;bottom:0;transition:height .5s cubic-bezier(.2,.8,.2,1),background .5s}</style>
+<h1 class="vt">Pollution Intervention Intelligence Engine</h1>
+<p class="vs">Pick a city and season. The engine finds the dominant pollutants, ranks which intervention would lower the AQI most, and lets you test your own mix. AQI is recomputed with the CPCB sub-index formula on the season's median pollutant profile: a transparent sensitivity estimate, not a prediction of real policy outcomes.</p>
+<div class="grid sim">
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><label for="season" class="muted">Season</label><select id="season"><option>Winter</option><option>Summer</option><option>Monsoon</option><option>Post-monsoon</option></select>
+      <button class="btn" id="preset-best">Apply top-ranked mix</button><button class="btn" id="reset">Reset</button></div>
+    <div id="levers"></div>
+    <div class="note">Fine PM cuts also lower PM10, since PM2.5 is part of PM10. Coarse dust cuts only the PM10 − PM2.5 part. Dispersion scales every pollutant (negative = better ventilation, positive = stagnant air); it is a weather assumption, not a policy.</div>
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><h3>Baseline vs simulated AQI</h3>
+      <div class="gauge"><div class="gcol"><div class="gbar"><div class="gfill" id="gb"></div></div><div style="margin-top:8px"><b class="num" id="sb">–</b> <span class="muted">baseline</span><br><span class="pill" id="sbc"></span></div></div>
+      <div class="gcol"><div class="gbar"><div class="gfill" id="gs"></div></div><div style="margin-top:8px"><b class="num" id="ss">–</b> <span class="muted">simulated</span><br><span class="pill" id="ssc"></span></div></div>
+      <div class="gcol" style="flex:1.4"><div class="big num" id="sd">0</div><div class="muted">AQI points change</div><div style="margin-top:10px" id="sdom"></div></div></div>
+    </div>
+    <div class="card"><h3>Intervention priorities · AQI drop from a 20% cut of each lever alone</h3><div id="prio"></div></div>
+    <div class="card"><h3 id="path-title">Path to the next AQI category</h3><div id="path"></div></div>
+    <div class="card"><h3>Scenario comparison</h3><div id="scen"></div><button class="btn pri" id="save-scen" style="margin-top:10px">Save current scenario</button></div>
+  </div>
+</div>
+</section>
+
+<!-- REPLAY -->
+<section class="view" id="v-replay">
+<h1 class="vt">Historical Replay</h1>
+<p class="vs">Move through time to see all four cities on one day. The globe on the Command Center follows the same date.</p>
+<div class="card">
+  <div class="row"><button class="btn pri" id="play">Play</button><input type="range" id="day" min="0" max="100" value="0" aria-label="Date" style="flex:1"><b id="daylab" class="num" style="min-width:110px"></b></div>
+  <div class="grid cmp" style="margin-top:16px" id="replaycards"></div>
+  <canvas id="replayc" height="260" style="margin-top:16px"></canvas>
+  <div class="note">Shaded window = the 60 days around the selected date. ⚠ marks an alert on that day.</div>
+</div>
+</section>
+
+<!-- MODEL -->
+<section class="view" id="v-model">
+<h1 class="vt">Model Performance and Validation</h1>
+<p class="vs" id="model-sub"></p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <div class="card"><h3>Model comparison (held-out test set)</h3><div class="scroll"><table id="mtab"></table></div></div>
+  <div class="card"><h3>Actual vs estimated AQI (test sample)</h3><canvas id="avp" height="320"></canvas></div>
+  <div class="card"><h3>Generalisation · R² under each test</h3><div id="gen"></div></div>
+  <div class="card"><h3>Error by AQI category (MAE, AQI points)</h3><div id="ecat"></div></div>
+  <div class="card"><h3>Experimental next-day forecast</h3><div id="fc"></div></div>
+  <div class="card"><h3>Data audit</h3><div id="audit"></div></div>
+</div>
+</section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+</script>
+<script>
+{
+const D = DATA, R = D.results, CITIES = D.meta.cities;
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CATS = [[50, "Good", "--good"], [100, "Satisfactory", "--sat"], [200, "Moderate", "--mod"], [300, "Poor", "--poor"], [400, "Very Poor", "--vp"], [1e9, "Severe", "--sev"]];
+const cat = (a) => CATS.find((c) => a <= c[0]);
+const catCol = (a) => (a == null ? "#555" : css(cat(a)[2]));
+const pill = (el, a) => { const c = cat(a); el.textContent = c[1]; el.style.background = css(c[2]); el.style.color = a > 300 ? "#fff" : "#0b1726"; };
+const CITYCOL = { Delhi: "#e76624", Bengaluru: "#00a888", Mumbai: "#338ced", Chennai: "#d28e05" };
+const f1 = (x) => (x == null ? "–" : (+x).toFixed(1));
+let city = "Delhi";
+try { city = localStorage.getItem("vw-city") || "Delhi"; } catch (e) {}
+if (!CITIES.includes(city)) city = "Delhi";
+const tip = $("tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(e.clientX + 14, innerWidth - 270); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+const hideTip = () => (tip.style.display = "none");
+
+// ---------- CPCB sub-index (mirror of ml/aqi_cpcb.py)
+const BP = D.breakpoints;
+function subIndex(p, c) {
+  if (c == null || isNaN(c) || c < 0) return null;
+  let ph = 0, pi = 0;
+  for (const [lc, hc, li, hi] of BP[p]) {
+    if (c <= hc) return c < lc ? pi + (c - ph) * (li - pi) / Math.max(lc - ph, 1e-9) : li + (c - lc) * (hi - li) / Math.max(hc - lc, 1e-9);
+    ph = hc; pi = hi;
+  }
+  return 500;
+}
+function aqiOf(prof) {
+  const subs = {}; for (const p in BP) { const v = subIndex(p, prof[p]); if (v != null) subs[p] = v; }
+  const k = Object.keys(subs); if (k.length < 3 || !(("PM2.5" in subs) || ("PM10" in subs))) return { aqi: null, dom: null, subs };
+  const dom = k.reduce((a, b) => (subs[a] >= subs[b] ? a : b)); return { aqi: subs[dom], dom, subs };
+}
+
+// ---------- nav / routing
+const VIEWS = [["command", "Command Center"], ["aqi", "AQI Intelligence"], ["hot", "Hotspots"], ["anom", "Anomaly Monitor"], ["xai", "Explainable AI"], ["sim", "Policy Simulator"], ["replay", "Historical Replay"], ["model", "Model Performance"]];
+$("nav").innerHTML = VIEWS.map(([k, n]) => `<a href="#${k}" data-v="${k}">${n}</a>`).join("");
+$("city").innerHTML = CITIES.map((c) => `<option ${c === city ? "selected" : ""}>${c}</option>`).join("");
+let current = "command";
+function route() {
+  const h = location.hash.slice(1); current = VIEWS.some((v) => v[0] === h) ? h : "command";
+  document.querySelectorAll("section.view").forEach((s) => s.classList.toggle("on", s.id === "v-" + current));
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === current));
+  render();
+}
+addEventListener("hashchange", route);
+$("city").addEventListener("change", (e) => { city = e.target.value; try { localStorage.setItem("vw-city", city); } catch (x) {} render(); });
+
+// ---------- helpers: canvas setup, count-up, bars
+function setupCanvas(cv) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth; if (!cv.dataset.h) cv.dataset.h = cv.getAttribute("height"); const h = +cv.dataset.h;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + "px";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, w, h];
+}
+function countUp(el, to, dec = 0) {
+  if (to == null) { el.textContent = "–"; return; }
+  if (reduce) { el.textContent = (+to).toFixed(dec); return; }
+  const t0 = performance.now(), from = 0;
+  const step = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = (from + (to - from) * e).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const bars = (items, max, fmt = f1, col = () => css("--acc")) => items.map((d, i) =>
+  `<div class="barrow"><span>${esc(d[0])}</span><div style="background:var(--bg2);border-radius:5px"><div class="bar" style="width:${Math.max(0, d[1] / max * 100)}%;background:${col(d, i)};transition:width .8s ${i * 0.05}s"></div></div><b class="num" style="text-align:right">${fmt(d[1])}</b></div>`).join("");
+
+// ---------- line chart with crosshair tooltip
+function lineChart(cv, opt) {
+  const [g, W, H] = setupCanvas(cv), P = opt.bare ? { l: 2, r: 2, t: 4, b: 4 } : { l: 44, r: 12, t: 12, b: 26 };
+  const n = opt.x.length, ymax = opt.ymax || Math.max(...opt.series.flatMap((s) => s.y.filter((v) => v != null))) * 1.08;
+  const X = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), Y = (v) => H - P.b - (v / ymax) * (H - P.t - P.b);
+  g.clearRect(0, 0, W, H); g.font = "12px system-ui"; g.fillStyle = css("--ink2"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  if (opt.bands) for (const [lo, hi, col] of opt.bands) { if (lo > ymax) continue; g.fillStyle = col; g.fillRect(P.l, Y(Math.min(hi, ymax)), W - P.l - P.r, Y(lo) - Y(Math.min(hi, ymax))); }
+  if (opt.shade) { g.fillStyle = "#38bdf81a"; g.fillRect(X(opt.shade[0]), P.t, X(opt.shade[1]) - X(opt.shade[0]), H - P.t - P.b); }
+  g.fillStyle = css("--ink2");
+  if (!opt.bare) for (let k = 0; k <= 4; k++) { const v = ymax / 4 * k, y = Y(v); g.beginPath(); g.moveTo(P.l, y); g.lineTo(W - P.r, y); g.globalAlpha = .5; g.stroke(); g.globalAlpha = 1; g.fillText(Math.round(v), 4, y + 4); }
+  const ticks = opt.bare ? 0 : Math.min(6, n); for (let k = 0; k < ticks; k++) { const i = Math.round(k / (ticks - 1) * (n - 1)); const t = opt.xl ? opt.xl(opt.x[i]) : opt.x[i]; g.fillText(t, Math.min(X(i) - 14, W - 60), H - 8); }
+  for (const s of opt.series) {
+    g.strokeStyle = s.col; g.lineWidth = s.w || 1.6; g.beginPath(); let pen = false;
+    s.y.forEach((v, i) => { if (v == null) { pen = false; return; } pen ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); pen = true; }); g.stroke();
+  }
+  if (opt.marks) for (const m of opt.marks) { g.fillStyle = m.col; g.strokeStyle = css("--bg"); g.lineWidth = 1.5; g.beginPath(); g.arc(X(m.i), Y(m.v), m.r || 4.5, 0, 7); g.fill(); g.stroke(); }
+  cv.onmousemove = (e) => {
+    const r = cv.getBoundingClientRect(), i = Math.round((e.clientX - r.left - P.l) / (W - P.l - P.r) * (n - 1));
+    if (i < 0 || i >= n) return hideTip();
+    showTip(e, `<b>${esc(opt.x[i])}</b><br>` + opt.series.map((s) => `<span style="color:${s.col}">●</span> ${esc(s.name)}: ${s.y[i] == null ? "no data" : f1(s.y[i])}`).join("<br>") + (opt.extra ? opt.extra(i) : ""));
+  };
+  cv.onmouseleave = hideTip;
+}
+
+// ---------- GLOBE (canvas, orthographic, data-driven)
+const G = { lon: -79, lat: -21, drag: null, date: null, t: 0, zoom: 1.6 };
+const coords = R.city_coords;
+const parts = []; for (let i = 0; i < 260; i++) parts.push({ a: Math.random() * 6.28, r: Math.random(), s: Math.random() * .6 + .2 });
+function proj(lat, lon, cx, cy, rad) {
+  // orthographic projection centred on (lat0, lon0) = (-G.lat, -G.lon)
+  const r = Math.PI / 180, ph = lat * r, dl = (lon + G.lon) * r, p0 = -G.lat * r;
+  const x = Math.cos(ph) * Math.sin(dl), y = Math.cos(p0) * Math.sin(ph) - Math.sin(p0) * Math.cos(ph) * Math.cos(dl);
+  const z = Math.sin(p0) * Math.sin(ph) + Math.cos(p0) * Math.cos(ph) * Math.cos(dl);
+  return [cx + x * rad, cy - y * rad, z];
+}
+function aqiOnDate(c, d) { const s = D.series[c]; let lo = 0, hi = s.d.length - 1; if (d < s.d[0]) return null; while (lo < hi) { const m = (lo + hi + 1) >> 1; s.d[m] <= d ? lo = m : hi = m - 1; } return { aqi: s.aqi[lo], d: s.d[lo], flag: s.flag[lo], dom: s.dom[lo] }; }
+let globeHits = [];
+function drawGlobe() {
+  const cv = $("globe"); if (!cv.offsetParent) return;
+  const [g, W, H] = setupCanvas(cv); const cx = W / 2, cy = H / 2 + 20, rad = Math.min(W, H) * .4 * G.zoom;
+  g.clearRect(0, 0, W, H);
+  const halo = g.createRadialGradient(cx, cy, rad * .9, cx, cy, rad * 1.35); halo.addColorStop(0, "#22d3a655"); halo.addColorStop(1, "#22d3a600");
+  g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, rad * 1.35, 0, 7); g.fill();
+  const body = g.createRadialGradient(cx - rad * .35, cy - rad * .4, rad * .1, cx, cy, rad); body.addColorStop(0, "#155a6e"); body.addColorStop(1, "#06202c");
+  g.fillStyle = body; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+  g.lineWidth = .6; g.strokeStyle = "#5ad4c033";
+  const seg = (pts) => { g.beginPath(); let pen = false; for (const [la, lo] of pts) { const [x, y, z] = proj(la, lo, cx, cy, rad); if (z < 0) { pen = false; continue; } pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); };
+  for (let lo = -180; lo < 180; lo += 15) seg(Array.from({ length: 37 }, (_, i) => [-90 + i * 5, lo]));
+  for (let la = -75; la <= 75; la += 15) seg(Array.from({ length: 73 }, (_, i) => [la, -180 + i * 5]));
+  // study region highlight: lat 8-37 N, lon 68-97 E (India's extent box)
+  g.fillStyle = "#22d3a614"; g.strokeStyle = "#22d3a688"; g.lineWidth = 1.2; g.beginPath(); let first = true;
+  const box = [...Array.from({ length: 30 }, (_, i) => [8 + i, 68]), ...Array.from({ length: 30 }, (_, i) => [37, 68 + i]), ...Array.from({ length: 30 }, (_, i) => [37 - i, 97]), ...Array.from({ length: 30 }, (_, i) => [8, 97 - i])];
+  for (const [la, lo] of box) { const [x, y] = proj(la, lo, cx, cy, rad); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; } g.closePath(); g.fill(); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
+  const lab = proj(36, 69, cx, cy, rad); g.fillStyle = "#7fe8cf"; g.font = "11px system-ui"; g.fillText("India study region", lab[0], lab[1] - 6);
+  // arcs between cities
+  const date = G.date || D.meta.data_range[1]; $("gl-date").textContent = "Date: " + date;
+  const pts = CITIES.map((c) => { const [x, y, z] = proj(coords[c][0], coords[c][1], cx, cy, rad); return { c, x, y, z, v: aqiOnDate(c, date) }; });
+  g.lineWidth = 1.2;
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const a = pts[i], b = pts[j]; if (a.z < 0 || b.z < 0) continue;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - Math.hypot(a.x - b.x, a.y - b.y) * .35;
+    const gr = g.createLinearGradient(a.x, a.y, b.x, b.y); gr.addColorStop(0, "#22d3a600"); gr.addColorStop(.5, "#38bdf8aa"); gr.addColorStop(1, "#22d3a600");
+    g.strokeStyle = gr; g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, b.x, b.y); g.stroke();
+    const k = (G.t * .25 + i * .2 + j * .13) % 1, qx = (1 - k) ** 2 * a.x + 2 * (1 - k) * k * mx + k * k * b.x, qy = (1 - k) ** 2 * a.y + 2 * (1 - k) * k * my + k * k * b.y;
+    g.fillStyle = "#bff6ff"; g.beginPath(); g.arc(qx, qy, 1.8, 0, 7); g.fill();
+  }
+  globeHits = [];
+  for (const p of pts) {
+    if (p.z < 0) continue; const a = p.v ? p.v.aqi : null, col = catCol(a), r = 5 + (a || 0) / 40;
+    // pollution haze particles: count and spread scale with AQI
+    const n = Math.round((a || 0) / 6);
+    for (let i = 0; i < n && i < parts.length; i++) { const q = parts[i], ang = q.a + G.t * q.s * .3, rr = r * (1.4 + q.r * 2.2); g.globalAlpha = .18 + .2 * q.r; g.fillStyle = col; g.beginPath(); g.arc(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr * .7, 1.4, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3); gl.addColorStop(0, col); gl.addColorStop(1, col + "00");
+    g.fillStyle = gl; g.globalAlpha = .55 + .25 * Math.sin(G.t * 2 + p.x); g.beginPath(); g.arc(p.x, p.y, r * 3, 0, 7); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = col; g.strokeStyle = p.c === city ? "#fff" : "#06121c"; g.lineWidth = p.c === city ? 2.5 : 1.5; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#e6f2f6"; g.font = (p.c === city ? "bold " : "") + "13px system-ui"; const lt = `${p.c} ${a ?? "–"}`, left = p.c === "Bengaluru"; g.textAlign = left ? "right" : "left"; g.fillText(lt, left ? p.x - r - 6 : p.x + r + 6, p.y + 4); g.textAlign = "left";
+    globeHits.push({ ...p, r: r + 6 });
+  }
+}
+function globeLoop(t) { G.t = t / 1000; if (!G.drag && !G.moved && !reduce) G.lon = -79 + 7 * Math.sin(G.t * .15); if (current === "command") drawGlobe(); requestAnimationFrame(globeLoop); }
+{
+  const cv = $("globe");
+  cv.addEventListener("pointerdown", (e) => { G.drag = [e.clientX, e.clientY, G.lon, G.lat]; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", (e) => {
+    if (G.drag) { G.lon = G.drag[2] + (e.clientX - G.drag[0]) * .35; G.lat = Math.max(-60, Math.min(60, G.drag[3] - (e.clientY - G.drag[1]) * .35)); G.moved = true; if (reduce) drawGlobe(); return; }
+    const r = cv.getBoundingClientRect(), h = globeHits.find((p) => Math.hypot(p.x - (e.clientX - r.left), p.y - (e.clientY - r.top)) < p.r);
+    if (h && h.v) showTip(e, `<b>${esc(h.c)}</b> · ${esc(h.v.d)}<br>AQI ${h.v.aqi} (${cat(h.v.aqi)[1]})<br>Dominant: ${esc(h.v.dom || "n/a")}${h.v.flag ? `<br>⚠ ${esc(h.v.flag)} alert` : ""}<br><span style="color:#8fa9ba">Click to select</span>`); else hideTip();
+  });
+  cv.addEventListener("pointerup", (e) => { const moved = G.drag && Math.hypot(e.clientX - G.drag[0], e.clientY - G.drag[1]) > 4; G.drag = null; cv.style.cursor = "grab"; if (moved) return;
+    const r = cv.getBoundingClientRect(), h = globeHits.find((p) => Math.hypot(p.x - (e.clientX - r.left), p.y - (e.clientY - r.top)) < p.r); if (h) { city = h.c; $("city").value = city; render(); } });
+  cv.addEventListener("pointerleave", hideTip);
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); G.zoom = Math.max(.8, Math.min(4, G.zoom * (e.deltaY > 0 ? .9 : 1.1))); if (reduce) drawGlobe(); }, { passive: false });
+}
+
+// ---------- recommendations (rule-based, linked to observations)
+const LIMITS = { "PM2.5": 60, PM10: 100, NO2: 80, CO: 2, SO2: 80, O3: 100, NH3: 400 }; // CPCB 24h NAAQS (O3 8h, CO 8h)
+const RECS = { "PM2.5": "Investigate fine-particle sources: biomass and waste burning, vehicle exhaust, industrial combustion.", PM10: "Examine road dust, construction sites and unpaved surfaces: water sprinkling, covered transport, site controls.",
+  NO2: "Traffic and combustion indicators elevated: review congestion hotspots, diesel vehicles, signal timing.", CO: "Incomplete combustion indicator: check traffic idling, generator use and open burning.",
+  SO2: "Industrial and fuel-sulphur indicator: review industrial stacks, power plants and fuel quality.", O3: "Secondary pollutant from NOx and VOCs in sunlight: target precursor emissions on hot afternoons.", NH3: "Agricultural and waste indicator: review fertiliser use and waste sites." };
+function recsFor(c) {
+  const L = D.latest[c], prof = L.pollutants, out = [];
+  for (const p in LIMITS) if (prof[p] != null && prof[p] > LIMITS[p]) out.push([p, prof[p] / LIMITS[p]]);
+  out.sort((a, b) => b[1] - a[1]);
+  const share = R.dominant_pollutant_share[c], top = Object.entries(share).sort((a, b) => b[1] - a[1])[0];
+  let html = out.length ? out.map(([p, r]) => `<p style="margin:0 0 10px"><b>${esc(p)} at ${f1(prof[p])} (${r.toFixed(1)}× the CPCB 24-h standard of ${LIMITS[p]})</b><br><span class="muted">${esc(RECS[p])}</span></p>`).join("")
+    : `<p class="muted" style="margin:0 0 10px">On the latest record (${esc(L.date)}) no pollutant exceeds its CPCB 24-hour standard.</p>`;
+  html += `<p style="margin:0"><b>Over 2015–2020, ${esc(top[0])} was the dominant pollutant on ${top[1]}% of days.</b><br><span class="muted">${esc(RECS[top[0]] || "")}</span></p>`;
+  return html;
+}
+
+// ---------- VIEWS
+function renderCommand() {
+  const L = D.latest[city], s = D.series[city];
+  $("cc-title").textContent = `${city}: Command Center`;
+  $("cc-sub").textContent = `Latest record in the dataset is ${L.date}. This is historical CPCB data, not a live feed. ${R.anomaly_summary.total_flags} alert days found across all four cities.`;
+  countUp($("k-aqi"), L.aqi); pill($("k-cat"), L.aqi); $("k-date").textContent = L.date;
+  $("k-dom").textContent = L.dominant || "–"; $("k-domsub").textContent = L.dominant ? `sub-index ${f1(L.sub_indices[L.dominant])}` : "";
+  countUp($("k-est"), L.estimated, 1); $("k-estsub").textContent = `${R.best_model} · actual ${L.aqi} (error ${f1(Math.abs(L.estimated - L.aqi))})`;
+  const n = s.aqi.length, last = s.aqi.slice(-30), prev = s.aqi.slice(-60, -30), m = (a) => a.reduce((x, y) => x + y, 0) / a.length, ch = m(last) - m(prev);
+  $("k-trend").innerHTML = `30-record mean ${f1(m(last))} · <b style="color:${ch > 0 ? "var(--bad)" : "var(--acc)"}">${ch > 0 ? "▲" : "▼"} ${f1(Math.abs(ch))}</b> vs previous 30`;
+  lineChart($("k-spark"), { x: s.d.slice(-30), series: [{ name: "AQI", y: last, col: css("--acc"), w: 2 }], bare: true });
+  const recent = D.anomalies.filter((a) => a.city === city).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
+  $("k-warn").innerHTML = recent.map((a, i) => `<div class="warn ${i === 0 ? "pulse" : ""}"><span>⚠</span><div><b>${esc(a.severity)}</b> · ${esc(a.date)}: AQI ${a.aqi} vs baseline ${a.mean30} (z ${a.z})<br><span class="muted">Drivers: ${a.drivers.map((d) => `${esc(d[0])} ${d[1] > 0 ? "+" : ""}${Math.round(d[1])}%`).join(", ")}</span></div></div>`).join("") || `<p class="muted">No alerts for ${esc(city)}.</p>`;
+  $("cmp").innerHTML = CITIES.map((c) => { const l = D.latest[c], rk = R.city_ranking.find((r) => r.City === c); return `<div class="card ccard ${c === city ? "sel" : ""}" data-c="${c}"><h3 style="color:${CITYCOL[c]}">${c}</h3><div class="row"><span class="big num" style="font-size:32px">${l.aqi}</span><span class="pill" style="background:${catCol(l.aqi)};color:#0b1726">${cat(l.aqi)[1]}</span></div><div class="note">Latest ${l.date} · 2015–20 mean ${f1(rk.mean)} · ${R.pct_days_poor_or_worse[c]}% days Poor+</div></div>`; }).join("");
+  document.querySelectorAll(".ccard").forEach((el) => el.addEventListener("click", () => { city = el.dataset.c; $("city").value = city; render(); }));
+  const sea = R.seasonal, bm = R.models[R.best_model];
+  $("insights").innerHTML = [
+    `Delhi averaged AQI ${f1(R.city_ranking[0].mean)} and was Poor or worse on ${R.pct_days_poor_or_worse.Delhi}% of recorded days.`,
+    `Delhi's post-monsoon mean (${f1(sea.Delhi["Post-monsoon"])}) is ${(sea.Delhi["Post-monsoon"] / sea.Delhi.Monsoon).toFixed(1)}× its monsoon mean (${f1(sea.Delhi.Monsoon)}).`,
+    `PM2.5 is the biggest driver of the model's estimate (mean |Shapley| ${f1(R.shap_global_mean_abs[0].mean_abs)} AQI points).`,
+    `${R.best_model} estimates same-day AQI with R² ${bm.test.R2.toFixed(3)} and MAE ${f1(bm.test.MAE)} on held-out days.`,
+    `Mumbai and Bengaluru are dust (PM10) dominated; Delhi and Chennai are fine-particle (PM2.5) dominated.`].map((t) => `<li>${esc(t)}</li>`).join("");
+  $("recs").innerHTML = recsFor(city);
+  drawGlobe();
+}
+
+let polOn = ["PM2.5", "PM10"];
+function renderAQI() {
+  const L = D.latest[city], subs = Object.entries(L.sub_indices).filter((d) => d[1] != null).sort((a, b) => b[1] - a[1]);
+  $("subidx").innerHTML = `<p style="margin:0 0 8px">Latest record <b>${esc(L.date)}</b> · dataset AQI <b>${L.aqi}</b> · formula AQI <b>${f1(subs[0] && subs[0][1])}</b> · dominant <b>${esc(L.dominant)}</b></p>` +
+    bars(subs, Math.max(100, subs[0][1]), f1, (d) => catCol(d[1])) +
+    `<p class="note">Concentrations: ${Object.entries(L.pollutants).filter((x) => x[1] != null && x[0] !== "Xylene").map(([p, v]) => `${esc(p)} ${f1(v)}${p === "CO" ? " mg/m³" : ""}`).join(" · ")} (µg/m³ unless noted)</p>`;
+  const sh = Object.entries(L.shapley).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 10), mx = Math.max(...sh.map((d) => Math.abs(d[1])));
+  $("basev").textContent = f1(R.shap_base_value);
+  $("wf").innerHTML = sh.map(([f, v], i) => `<div class="barrow" style="grid-template-columns:130px minmax(0,1fr) 60px"><span>${esc(f === "City" ? "City = " + city : f)}</span><div style="position:relative;height:14px;background:var(--bg2);border-radius:5px"><div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--ink2)"></div><div style="position:absolute;top:2px;bottom:2px;border-radius:4px;${v >= 0 ? "left:50%" : "right:50%"};width:${Math.abs(v) / mx * 50}%;background:${v >= 0 ? "#ff7a59" : css("--acc")};transition:width .6s ${i * .04}s"></div></div><b class="num" style="text-align:right">${v > 0 ? "+" : ""}${f1(v)}</b></div>`).join("") +
+    `<p class="note">Average prediction ${f1(R.shap_base_value)} + contributions ≈ estimate ${f1(L.estimated)} (actual ${L.aqi}). Red pushes the AQI up, green pulls it down.</p>`;
+  const P = ["PM2.5", "PM10", "NO2", "CO", "SO2", "O3", "NH3"];
+  $("polsel").innerHTML = P.map((p) => `<label class="btn" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-p="${p}" ${polOn.includes(p) ? "checked" : ""}>${p}</label>`).join("");
+  $("polsel").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => { polOn = [...$("polsel").querySelectorAll("input:checked")].map((x) => x.dataset.p); drawHist(); }));
+  drawHist();
+}
+function drawHist() {
+  const s = D.series[city], pc = { "PM2.5": "#ff7a59", PM10: "#d28e05", NO2: "#9887ef", CO: "#e24d8b", SO2: "#00a888", O3: "#7dd3fc", NH3: "#a3e635" };
+  lineChart($("hist"), { x: s.d, series: [{ name: "AQI", y: s.aqi, col: css("--acc"), w: 1.8 }, ...polOn.map((p) => ({ name: p + (p === "CO" ? " (mg/m³ ×100)" : ""), y: p === "CO" ? s[p].map((v) => v == null ? null : v * 100) : s[p], col: pc[p], w: 1 }))],
+    xl: (d) => d.slice(0, 7) });
+}
+
+function renderHot() {
+  const rk = R.city_ranking; $("rank").innerHTML = bars(rk.map((r) => [r.City, r.mean]), rk[0].mean * 1.05, f1, (d) => CITYCOL[d[0]]) + `<p class="note">Max daily AQI: ${rk.map((r) => `${r.City} ${r.max}`).join(" · ")}</p>`;
+  const S = ["Winter", "Summer", "Monsoon", "Post-monsoon"];
+  $("heat").innerHTML = `<div class="h"></div>` + S.map((s) => `<div class="h">${s}</div>`).join("") + CITIES.map((c) => `<div class="h" style="text-align:left">${c}</div>` + S.map((s) => { const v = R.seasonal[c][s]; return `<div style="background:${catCol(v)};color:${v > 300 ? "#fff" : "#0b1726"}" title="${c} ${s}: ${v}">${Math.round(v)}</div>`; }).join("")).join("");
+  const pc = { "PM2.5": "#e76624", PM10: "#d28e05", CO: "#338ced", O3: "#00a888", NO2: "#9887ef", NH3: "#a3e635" };
+  $("domshare").innerHTML = CITIES.map((c) => `<div style="margin:8px 0"><div style="font-size:14px;margin-bottom:4px">${c}</div><div style="display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px">${Object.entries(R.dominant_pollutant_share[c]).filter((d) => d[1] > 0).sort((a, b) => b[1] - a[1]).map(([p, v]) => `<div title="${p}: ${v}%" style="width:${v}%;background:${pc[p]};color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600">${v > 9 ? p + " " + Math.round(v) + "%" : ""}</div>`).join("")}</div></div>`).join("");
+  const byc = R.anomaly_summary.by_city;
+  $("persist").innerHTML = `<table><tr><th>City</th><th>Persistent (% days Poor+)</th><th>Temporary (alert days)</th></tr>${CITIES.map((c) => `<tr><td>${c}</td><td class="num">${R.pct_days_poor_or_worse[c]}%</td><td class="num">${byc[c] || 0}</td></tr>`).join("")}</table>`;
+  const yrs = Object.keys(R.yearly.Delhi);
+  lineChart($("yearly"), { x: yrs, series: CITIES.map((c) => ({ name: c, y: yrs.map((y) => R.yearly[c][y] ?? null), col: CITYCOL[c], w: 2.5 })) });
+}
+
+function renderAnom() {
+  const A = D.anomalies.filter((a) => a.city === city), sev = { Elevated: 0, High: 0, Critical: 0 }; A.forEach((a) => sev[a.severity]++);
+  $("anomk").innerHTML = [["Alerts in " + city, A.length, "var(--ink)"], ["Elevated", sev.Elevated, "#d28e05"], ["High", sev.High, "#e76624"], ["Critical", sev.Critical, "#ff4d4f"], ["All cities", R.anomaly_summary.total_flags, "var(--ink2)"]]
+    .map(([l, v, c]) => `<div class="card"><h3>${l}</h3><div class="big num" style="color:${c}">${v}</div></div>`).join("");
+  const s = D.series[city], colS = { Elevated: "#d28e05", High: "#e76624", Critical: "#ff4d4f" };
+  $("anom-title").textContent = `Alert timeline · ${city}`;
+  lineChart($("anomc"), { x: s.d, series: [{ name: "AQI", y: s.aqi, col: "#38bdf8", w: 1.2 }], marks: s.flag.map((f, i) => f ? { i, v: s.aqi[i], col: colS[f] } : null).filter(Boolean),
+    xl: (d) => d.slice(0, 7), extra: (i) => (s.flag[i] ? `<br>⚠ <b>${s.flag[i]}</b> · z ${s.z[i]}` : s.z[i] != null ? `<br>z ${s.z[i]}` : "<br>insufficient history") });
+  $("anomt").innerHTML = `<thead><tr><th>Date</th><th>Severity</th><th>AQI</th><th>30-rec mean</th><th>z</th><th>Top drivers vs own baseline</th></tr></thead><tbody>` +
+    A.slice(0, 40).map((a) => `<tr><td>${esc(a.date)}</td><td><span class="pill" style="background:${colS[a.severity]};color:#fff">${esc(a.severity)}</span></td><td class="num">${a.aqi}</td><td class="num">${a.mean30}</td><td class="num">${a.z}</td><td>${a.drivers.map((d) => `${esc(d[0])} ${d[1] > 0 ? "+" : ""}${Math.round(d[1])}%`).join(", ")}</td></tr>`).join("") + "</tbody>";
+}
+
+function renderXAI() {
+  const g = R.shap_global_mean_abs.slice(0, 12); $("gshap").innerHTML = bars(g.map((d) => [d.feature, d.mean_abs]), g[0].mean_abs);
+  const p = R.permutation_importance.slice(0, 10); $("perm").innerHTML = bars(p.map((d) => [d.feature, d.importance]), p[0].importance, (v) => v.toFixed(3), () => css("--cy"));
+  const c = Object.entries(R.correlation.AQI).filter((d) => d[0] !== "AQI").sort((a, b) => b[1] - a[1]);
+  $("corr").innerHTML = bars(c, 1, (v) => v.toFixed(2), (d) => (d[1] >= 0 ? "#ff7a59" : css("--acc")));
+  $("xainotes").innerHTML = [
+    "Shapley values split each prediction into additive per-feature contributions; the global chart averages their size over 120 test days.",
+    "Permutation importance shuffles one feature and measures how much R² drops. A big drop means the model depends on it.",
+    "PM2.5 and PM10 lead on every method, consistent with AQI being set by the highest pollutant sub-index.",
+    "'City' contributes because each city has a different baseline and pollutant mix, which is also why accuracy falls for unseen cities.",
+    "Correlation, model importance and physical causation are different things: an important feature is a lead to investigate, not a proven source."].map((t) => `<li>${esc(t)}</li>`).join("");
+}
+
+// ---------- simulator
+const LEVERS = [["traffic", "Traffic emissions", "NO2, NO, NOx, CO, benzene, toluene", 0, 60], ["fine", "Fine particulates (PM2.5)", "PM2.5 (and the PM2.5 part of PM10)", 0, 90],
+  ["coarse", "Road dust and construction", "coarse PM10 fraction (PM10 − PM2.5)", 0, 90], ["industry", "Industrial emissions", "SO2", 0, 60], ["disp", "Dispersion assumption", "all pollutants (weather, not policy)", -30, 30]];
+let lev = { traffic: 0, fine: 0, coarse: 0, industry: 0, disp: 0 }, scenarios = [];
+try { const s = JSON.parse(localStorage.getItem("vw-scen") || "[]"); if (Array.isArray(s)) scenarios = s; } catch (e) {}
+function applyLev(base, L) {
+  const p = { ...base }, k = (x) => 1 - x / 100;
+  for (const q of ["NO2", "NO", "NOx", "CO", "Benzene", "Toluene"]) if (p[q] != null) p[q] *= k(L.traffic);
+  if (p["PM2.5"] != null && p.PM10 != null) { const fine = p["PM2.5"], coarse = Math.max(p.PM10 - fine, 0); const nf = fine * k(L.fine); p["PM2.5"] = nf; p.PM10 = nf + coarse * k(L.coarse); }
+  else { if (p["PM2.5"] != null) p["PM2.5"] *= k(L.fine); if (p.PM10 != null) p.PM10 *= k(L.coarse); }
+  if (p.SO2 != null) p.SO2 *= k(L.industry);
+  const dm = 1 + L.disp / 100; for (const q in p) if (p[q] != null) p[q] *= dm;
+  return p;
+}
+function renderSim() {
+  if (!$("levers").children.length) {
+    $("levers").innerHTML = LEVERS.map(([k, n, d, mn, mx]) => `<div class="lever"><div class="row"><label for="lv-${k}"><b>${n}</b><br><span class="muted" style="font-size:13px">reduces ${d}</span></label><b class="num" id="lvv-${k}">0%</b></div><input type="range" id="lv-${k}" min="${mn}" max="${mx}" step="5" value="0"></div>`).join("");
+    LEVERS.forEach(([k]) => $("lv-" + k).addEventListener("input", (e) => { lev[k] = +e.target.value; simUpdate(); }));
+    $("season").addEventListener("change", simUpdate);
+    $("reset").addEventListener("click", () => { for (const k in lev) { lev[k] = 0; $("lv-" + k).value = 0; } simUpdate(); });
+    $("preset-best").addEventListener("click", () => { const r = ranking(); for (const k in lev) lev[k] = 0; r.slice(0, 2).forEach((x) => (lev[x.k] = 30)); for (const k in lev) $("lv-" + k).value = lev[k]; simUpdate(); });
+    $("save-scen").addEventListener("click", () => { const r = simCalc(); scenarios.push({ city, season: $("season").value, lev: { ...lev }, b: r.b.aqi, s: r.s.aqi }); scenarios = scenarios.slice(-6); try { localStorage.setItem("vw-scen", JSON.stringify(scenarios)); } catch (e) {} drawScen(); });
+  }
+  simUpdate();
+}
+const baseProf = () => D.profiles[city][$("season").value];
+function simCalc(L = lev) { const b = aqiOf(baseProf()), s = aqiOf(applyLev(baseProf(), L)); return { b, s }; }
+function ranking() {
+  const b = aqiOf(baseProf()).aqi;
+  return LEVERS.filter((l) => l[0] !== "disp").map(([k, n]) => { const L = { traffic: 0, fine: 0, coarse: 0, industry: 0, disp: 0, [k]: 20 }; return { k, n, d: b - aqiOf(applyLev(baseProf(), L)).aqi }; }).sort((a, b) => b.d - a.d);
+}
+function simUpdate() {
+  LEVERS.forEach(([k]) => ($("lvv-" + k).textContent = (lev[k] > 0 && k === "disp" ? "+" : "") + lev[k] + "%"));
+  const { b, s } = simCalc(), top = 500;
+  $("gb").style.height = (b.aqi / top * 100) + "%"; $("gb").style.background = `linear-gradient(to top,${catCol(b.aqi)}55,${catCol(b.aqi)})`;
+  $("gs").style.height = (s.aqi / top * 100) + "%"; $("gs").style.background = `linear-gradient(to top,${catCol(s.aqi)}55,${catCol(s.aqi)})`;
+  $("sb").textContent = f1(b.aqi); $("ss").textContent = f1(s.aqi); pill($("sbc"), b.aqi); pill($("ssc"), s.aqi);
+  const d = s.aqi - b.aqi; $("sd").textContent = (d > 0 ? "+" : "") + f1(d); $("sd").style.color = d < 0 ? css("--acc") : d > 0 ? css("--bad") : css("--ink");
+  $("sdom").innerHTML = `Dominant: <b>${esc(b.dom)}</b> → <b>${esc(s.dom)}</b>${cat(b.aqi)[1] !== cat(s.aqi)[1] ? `<br><span style="color:var(--acc)">Category changes: ${cat(b.aqi)[1]} → ${cat(s.aqi)[1]}</span>` : ""}<br><span class="note">${esc(city)} ${esc($("season").value)} median profile, formula AQI</span>`;
+  const r = ranking(), mx = Math.max(...r.map((x) => x.d), 1);
+  $("prio").innerHTML = r.map((x, i) => `<div class="barrow" style="grid-template-columns:28px 190px minmax(0,1fr) 56px"><b style="color:${i === 0 ? "var(--acc)" : "var(--ink2)"}">#${i + 1}</b><span>${x.n}</span><div style="background:var(--bg2);border-radius:5px"><div class="bar" style="width:${x.d / mx * 100}%;transition:width .5s"></div></div><b class="num" style="text-align:right">${x.d > 0.05 ? "−" + f1(x.d) : "0"}</b></div>`).join("") +
+    `<p class="note">A lever shows 0 when it does not touch the pollutant that sets the AQI: under the max rule, only cutting the dominant pollutant lowers the index.</p>`;
+  drawPath(b);
+  drawScen();
+}
+function drawPath(b) {
+  const ci = CATS.findIndex((c) => b.aqi <= c[0]);
+  if (ci <= 0) { $("path").innerHTML = `<p class="muted">Already in the Good band.</p>`; return; }
+  const target = CATS[ci - 1][0], Z = { traffic: 0, fine: 0, coarse: 0, industry: 0, disp: 0 }, ks = ["fine", "coarse", "traffic", "industry"], name = Object.fromEntries(LEVERS.map((l) => [l[0], l[1]]));
+  $("path-title").textContent = `Path from ${CATS[ci][1]} to ${CATS[ci - 1][1]} (AQI ≤ ${target})`;
+  const alone = ks.map((k) => { for (let p = 5; p <= 90; p += 5) if (aqiOf(applyLev(baseProf(), { ...Z, [k]: p })).aqi <= target) return [k, p]; return [k, null]; });
+  // smallest combined mix (5% grid search over the two particle levers + traffic, equal-weight total)
+  let bestMix = null;
+  for (let a = 0; a <= 90; a += 5) for (let c = 0; c <= 90; c += 5) for (let t = 0; t <= 60; t += 10) {
+    const tot = a + c + t; if (bestMix && tot >= bestMix.tot) continue;
+    if (aqiOf(applyLev(baseProf(), { ...Z, fine: a, coarse: c, traffic: t })).aqi <= target) bestMix = { tot, fine: a, coarse: c, traffic: t };
+  }
+  $("path").innerHTML = `<table><tr><th>Lever alone</th><th>Cut needed</th></tr>${alone.map(([k, p]) => `<tr><td>${name[k]}</td><td class="num">${p == null ? '<span class="muted">not reachable alone</span>' : `<b style="color:var(--acc)">${p}%</b>`}</td></tr>`).join("")}</table>` +
+    (bestMix ? `<p style="margin:10px 0 0"><b>Smallest combined mix:</b> fine PM ${bestMix.fine}% + dust ${bestMix.coarse}% + traffic ${bestMix.traffic}% <button class="btn" id="apply-mix" style="margin-left:6px">Apply</button></p>` : `<p class="muted">No combination within the slider ranges reaches the next band.</p>`) +
+    `<p class="note">Searched in 5% steps on the ${esc(city)} ${esc($("season").value)} median profile with the CPCB formula.</p>`;
+  if (bestMix) $("apply-mix").onclick = () => { for (const k in lev) lev[k] = 0; Object.assign(lev, { fine: bestMix.fine, coarse: bestMix.coarse, traffic: bestMix.traffic }); for (const k in lev) $("lv-" + k).value = Math.min(lev[k], +$("lv-" + k).max); simUpdate(); };
+}
+function drawScen() {
+  const short = { traffic: "Traffic", fine: "Fine PM", coarse: "Dust", industry: "Industry", disp: "Dispersion" };
+  $("scen").innerHTML = scenarios.length ? `<table><tr><th>City · season</th><th>Levers</th><th>Baseline</th><th>Simulated</th></tr>${scenarios.map((s) => `<tr><td>${esc(s.city)} · ${esc(s.season)}</td><td>${Object.entries(s.lev).filter((x) => x[1]).map(([k, v]) => `${short[k]} ${v}%`).join(", ") || "none"}</td><td class="num">${f1(s.b)}</td><td class="num" style="color:${s.s < s.b ? "var(--acc)" : "inherit"}">${f1(s.s)}</td></tr>`).join("")}</table>` : `<p class="muted">Saved scenarios appear here for side-by-side comparison.</p>`;
+}
+
+// ---------- replay
+const allDates = [...new Set(CITIES.flatMap((c) => D.series[c].d))].sort();
+let dayIdx = allDates.length - 1, timer = null;
+function renderReplay() {
+  const r = $("day"); r.max = allDates.length - 1; r.value = dayIdx;
+  if (!r.dataset.b) { r.dataset.b = 1; r.addEventListener("input", (e) => { dayIdx = +e.target.value; replayDraw(); });
+    $("play").addEventListener("click", () => { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; } $("play").textContent = "Pause"; timer = setInterval(() => { dayIdx = (dayIdx + 3) % allDates.length; $("day").value = dayIdx; replayDraw(); }, 60); }); }
+  replayDraw();
+}
+function replayDraw() {
+  const d = allDates[dayIdx]; G.date = d; $("daylab").textContent = d;
+  $("replaycards").innerHTML = CITIES.map((c) => { const s = D.series[c], i = s.d.indexOf(d); const a = i >= 0 ? s.aqi[i] : null;
+    return `<div class="card" style="border-color:${a ? catCol(a) : "var(--line)"}"><h3 style="color:${CITYCOL[c]}">${c}</h3><div class="big num" style="font-size:34px">${a ?? "–"}</div><div class="note">${a ? cat(a)[1] + " · " + (s.dom[i] || "") : "no record this day"}${i >= 0 && s.flag[i] ? ` · ⚠ ${s.flag[i]}` : ""}</div></div>`; }).join("");
+  const w0 = Math.max(0, dayIdx - 30), w1 = Math.min(allDates.length - 1, dayIdx + 30);
+  const step = 7, xs = allDates.filter((_, i) => i % step === 0);
+  lineChart($("replayc"), { x: xs, series: CITIES.map((c) => { const m = new Map(D.series[c].d.map((x, i) => [x, D.series[c].aqi[i]])); return { name: c, y: xs.map((x) => m.get(x) ?? null), col: CITYCOL[c], w: 1.3 }; }), shade: [w0 / step, w1 / step], xl: (x) => x.slice(0, 7) });
+}
+
+function renderModel() {
+  const M = R.models, best = R.best_model;
+  $("model-sub").textContent = `${R.modelling_rows.toLocaleString()} rows (4 cities). Random 80/20 split stratified by city, seed 42. Best model chosen on 5-fold cross-validation RMSE: ${best}. AQI_Bucket removed from predictors; imputation fitted on training data only.`;
+  $("mtab").innerHTML = `<tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th><th>CV R² (±sd)</th></tr>` + Object.entries(M).map(([n, m]) => `<tr style="${n === best ? "color:var(--acc);font-weight:600" : ""}"><td>${n}${n === best ? " ★" : ""}</td><td class="num">${f1(m.test.MAE)}</td><td class="num">${f1(m.test.RMSE)}</td><td class="num">${m.test.R2.toFixed(3)}</td><td class="num">${m.cv5.R2.toFixed(3)} ±${m.cv5.R2_std.toFixed(3)}</td></tr>`).join("");
+  const [g, W, H] = setupCanvas($("avp")), P = 40, mx = 720, X = (v) => P + v / mx * (W - P - 10), Y = (v) => H - P + 10 - v / mx * (H - P - 10);
+  g.strokeStyle = css("--line"); g.fillStyle = css("--ink2"); g.font = "12px system-ui";
+  for (let v = 0; v <= mx; v += 200) { g.beginPath(); g.moveTo(X(0), Y(v)); g.lineTo(X(mx), Y(v)); g.stroke(); g.fillText(v, 4, Y(v) + 4); g.fillText(v, X(v) - 8, H - 12); }
+  g.setLineDash([5, 5]); g.strokeStyle = css("--ink2"); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(mx), Y(mx)); g.stroke(); g.setLineDash([]);
+  for (const p of D.avp) { g.fillStyle = CITYCOL[p.c] + "aa"; g.beginPath(); g.arc(X(p.a), Y(p.p), 2.6, 0, 7); g.fill(); }
+  g.fillStyle = css("--ink2"); g.fillText("actual →", W - 70, H - 26); g.fillText("estimated ↑", P + 4, 16);
+  let lx = P + 70; CITIES.forEach((c) => { g.fillStyle = CITYCOL[c]; g.beginPath(); g.arc(lx, 13, 4, 0, 7); g.fill(); g.fillStyle = css("--ink"); g.fillText(c, lx + 7, 17); lx += g.measureText(c).width + 24; });
+  const gen = [["Random 80/20", M[best].test.R2], ["5-fold CV", M[best].cv5.R2], ["Out-of-time 2019–20", R.temporal_split.R2], ...Object.entries(R.leave_one_city_out).map(([c, v]) => ["Unseen city: " + c, v.R2])];
+  $("gen").innerHTML = bars(gen.map((d) => [d[0], Math.max(0, d[1])]), 1, (v) => v.toFixed(2), (d, i) => (i < 3 ? css("--acc") : "#e76624")).replace(/grid-template-columns:110px/g, "") +
+    `<p class="note">Trained on 2015–18, the model holds R² ${R.temporal_split.R2.toFixed(3)} on 2019–20. Leaving a city out entirely drops accuracy sharply: each city needs its own training data.</p>`;
+  $("ecat").innerHTML = bars(Object.entries(R.error_by_category).map(([k, v]) => [k, v.MAE]), 45, f1, (d) => css(CATS.find((c) => c[1] === d[0])[2])) + `<p class="note">${(R.category_accuracy * 100).toFixed(1)}% of test days land in the correct AQI category. Errors grow in the Poor-to-Severe range, where there are fewer training days.</p>`;
+  const F = R.forecast_next_day; $("fc").innerHTML = `<p style="margin:0 0 8px">Predicts <b>tomorrow's</b> AQI from today's pollutants and recent AQI lags. Train 2015–18, test 2019–20 (n = ${F.model.n}).</p><table><tr><th></th><th>MAE</th><th>RMSE</th><th>R²</th></tr><tr><td>Model</td><td class="num">${f1(F.model.MAE)}</td><td class="num">${f1(F.model.RMSE)}</td><td class="num">${F.model.R2.toFixed(3)}</td></tr><tr><td>Tomorrow = today</td><td class="num">${f1(F.persistence_baseline.MAE)}</td><td class="num">${f1(F.persistence_baseline.RMSE)}</td><td class="num">${F.persistence_baseline.R2.toFixed(3)}</td></tr></table><p class="note">Experimental: it beats the naive baseline, but it is kept separate from same-day estimation.</p>`;
+  $("audit").innerHTML = `<table><tr><td>Full dataset</td><td class="num">${D.audit.rows.toLocaleString()} rows · ${D.audit.cities} cities</td></tr><tr><td>4-city subset</td><td class="num">${R.subset_rows_before_cleaning.toLocaleString()} rows</td></tr><tr><td>Dropped: no AQI</td><td class="num">${R.rows_dropped_missing_target.toLocaleString()}</td></tr><tr><td>Duplicates removed</td><td class="num">${R.duplicates_removed}</td></tr><tr><td>Modelling rows</td><td class="num">${R.modelling_rows.toLocaleString()}</td></tr><tr><td>CPCB formula vs dataset AQI</td><td class="num">R² ${R.formula_vs_dataset.R2.toFixed(3)}</td></tr></table><p class="note">Most-missing columns: Xylene ${D.audit.missing_pct.Xylene}% (excluded), PM10 ${D.audit.missing_pct.PM10}%, NH3 ${D.audit.missing_pct.NH3}%.</p>`;
+}
+
+const RENDER = { command: renderCommand, aqi: renderAQI, hot: renderHot, anom: renderAnom, xai: renderXAI, sim: renderSim, replay: renderReplay, model: renderModel };
+function render() { RENDER[current](); }
+addEventListener("resize", () => render());
+route();
+requestAnimationFrame(globeLoop);
+}
+</script>
+</body>
+</html>
