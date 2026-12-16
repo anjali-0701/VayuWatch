@@ -1,0 +1,237 @@
+{
+ "run_at": "2026-12-17 00:15:47",
+ "results": [
+  {
+   "id": "TC01",
+   "feature": "Dataset load",
+   "input": "city_day.csv",
+   "expected": "29,531 rows, 26 cities, 16 columns",
+   "actual": "(29531, 26, 16)",
+   "status": "Pass"
+  },
+  {
+   "id": "TC02",
+   "feature": "City filter + target filter",
+   "input": "4 cities, AQI present",
+   "expected": "6,568 rows (blueprint expectation)",
+   "actual": "6568",
+   "status": "Pass"
+  },
+  {
+   "id": "TC03",
+   "feature": "Duplicates",
+   "input": "cleaned CSV",
+   "expected": "0 duplicate City+Date pairs",
+   "actual": "0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC04",
+   "feature": "Target leakage",
+   "input": "model feature list",
+   "expected": "AQI_Bucket and AQI not in predictors",
+   "actual": "['PM2.5', 'PM10', 'NO', 'NO2', 'NOx', 'NH3', 'CO', 'SO2', 'O3', 'Benzene', 'Toluene']",
+   "status": "Pass"
+  },
+  {
+   "id": "TC05",
+   "feature": "Unit-safe Combustion_Index",
+   "input": "NO2=40 ug/m3, CO=1.0 mg/m3",
+   "expected": "2.0",
+   "actual": "2.0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC06",
+   "feature": "CPCB sub-index",
+   "input": "PM2.5 = 60 ug/m3",
+   "expected": "100 (top of Satisfactory)",
+   "actual": "100.0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC07",
+   "feature": "CPCB sub-index",
+   "input": "PM10 = 250 ug/m3",
+   "expected": "200",
+   "actual": "200.0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC08",
+   "feature": "CPCB sub-index cap",
+   "input": "PM2.5 = 900 ug/m3",
+   "expected": "500 (capped)",
+   "actual": "500.0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC09",
+   "feature": "CPCB AQI rule",
+   "input": "only 2 pollutants present",
+   "expected": "AQI = NaN (needs >= 3 incl. PM)",
+   "actual": "nan",
+   "status": "Pass"
+  },
+  {
+   "id": "TC10",
+   "feature": "AQI category",
+   "input": "AQI 201 / 400 / 401",
+   "expected": "Poor / Very Poor / Severe",
+   "actual": "['Poor', 'Very Poor', 'Severe']",
+   "status": "Pass"
+  },
+  {
+   "id": "TC11",
+   "feature": "Anomaly: zero std baseline",
+   "input": "35 days AQI=100 then 200",
+   "expected": "No crash; spike not flagged (std=0 -> z undefined)",
+   "actual": "0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC12",
+   "feature": "Anomaly: genuine spike",
+   "input": "noise ~N(100,5), day 36 = 180",
+   "expected": "Day 36 flagged Critical",
+   "actual": "[np.True_, 'Critical']",
+   "status": "Pass"
+  },
+  {
+   "id": "TC13",
+   "feature": "Anomaly: insufficient history",
+   "input": "first 30 records",
+   "expected": "All 30 marked insufficient, none flagged",
+   "actual": "30",
+   "status": "Pass"
+  },
+  {
+   "id": "TC14",
+   "feature": "Anomaly: current record excluded",
+   "input": "baseline of day 36",
+   "expected": "mean of days 6-35 only",
+   "actual": "100.039",
+   "status": "Pass"
+  },
+  {
+   "id": "TC15",
+   "feature": "Anomaly: 30-point rule",
+   "input": "z >= 2 but rise < 30",
+   "expected": "not flagged",
+   "actual": "0",
+   "status": "Pass"
+  },
+  {
+   "id": "TC16",
+   "feature": "Model selection",
+   "input": "5-fold CV RMSE",
+   "expected": "Best model has lowest CV RMSE",
+   "actual": "Gradient Boosting",
+   "status": "Pass"
+  },
+  {
+   "id": "TC17",
+   "feature": "Model quality",
+   "input": "held-out test",
+   "expected": "Best R2 > Linear Regression R2",
+   "actual": "(0.936, 0.89)",
+   "status": "Pass"
+  },
+  {
+   "id": "TC18",
+   "feature": "Out-of-time validation",
+   "input": "train 2015-18 / test 2019-20",
+   "expected": "R2 reported and > 0.8",
+   "actual": "0.937",
+   "status": "Pass"
+  },
+  {
+   "id": "TC19",
+   "feature": "Forecast vs baseline",
+   "input": "next-day AQI",
+   "expected": "Model MAE < persistence MAE",
+   "actual": "(16.91, 18.9)",
+   "status": "Pass"
+  },
+  {
+   "id": "TC20",
+   "feature": "RapidMiner process",
+   "input": "VayuWatch_Process.rmp",
+   "expected": "Valid XML, all connections resolve, required operators present",
+   "actual": "26 operators, 34 connections, broken=[]",
+   "status": "Pass"
+  },
+  {
+   "id": "TC21",
+   "feature": "Dashboard data",
+   "input": "dashboard_data.json",
+   "expected": "Valid JSON for browsers (no NaN)",
+   "actual": "valid, no NaN tokens",
+   "status": "Pass"
+  },
+  {
+   "id": "TC22",
+   "feature": "Workstation build",
+   "input": "frontend/index.html",
+   "expected": "Self-contained (data embedded, no external script src)",
+   "actual": "640 KB",
+   "status": "Pass"
+  },
+  {
+   "id": "UI01",
+   "feature": "Navigation",
+   "input": "open all 8 views",
+   "expected": "every view renders, 0 JS errors",
+   "actual": "0 errors",
+   "status": "Pass"
+  },
+  {
+   "id": "UI02",
+   "feature": "High-DPI canvas",
+   "input": "devicePixelRatio = 2",
+   "expected": "globe canvas height = 600 x 2 = 1200 px, stable",
+   "actual": "1200",
+   "status": "Pass"
+  },
+  {
+   "id": "UI03",
+   "feature": "Policy simulator",
+   "input": "Delhi Winter, fine PM -40%",
+   "expected": "simulated AQI falls",
+   "actual": "337.8 -> 236.4",
+   "status": "Pass"
+  },
+  {
+   "id": "UI04",
+   "feature": "Simulator max rule",
+   "input": "Delhi Winter, SO2 -50% only",
+   "expected": "AQI unchanged (SO2 not dominant)",
+   "actual": "337.8 -> 337.8",
+   "status": "Pass"
+  },
+  {
+   "id": "UI05",
+   "feature": "City selector",
+   "input": "select Mumbai",
+   "expected": "Command Center switches to Mumbai",
+   "actual": "Mumbai: Command Center",
+   "status": "Pass"
+  },
+  {
+   "id": "UI06",
+   "feature": "Historical replay",
+   "input": "slider to index 500",
+   "expected": "date label updates to a 2016 date",
+   "actual": "2016-05-15",
+   "status": "Pass"
+  },
+  {
+   "id": "UI07",
+   "feature": "Mobile layout",
+   "input": "390 px wide viewport",
+   "expected": "no horizontal overflow, 0 errors",
+   "actual": "scrollWidth 390, 0 errors",
+   "status": "Pass"
+  }
+ ]
+}
