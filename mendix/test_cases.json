@@ -1,0 +1,77 @@
+[
+ {
+  "name": "Delhi Winter median",
+  "input": {
+   "PM2.5": 169.0,
+   "PM10": 294.9,
+   "NO2": 57.5,
+   "O3": 37.8,
+   "CO": 1.6,
+   "SO2": 16.1,
+   "NH3": 49.7
+  },
+  "aqi": 337.8,
+  "category": "Very Poor",
+  "dominant": "PM2.5"
+ },
+ {
+  "name": "Delhi Monsoon median",
+  "input": {
+   "PM2.5": 50.6,
+   "PM10": 124.2,
+   "NO2": 34.1,
+   "O3": 43.2,
+   "CO": 1.0,
+   "SO2": 9.9,
+   "NH3": 33.4
+  },
+  "aqi": 116.4,
+  "category": "Moderate",
+  "dominant": "PM10"
+ },
+ {
+  "name": "Mumbai Winter median",
+  "input": {
+   "PM2.5": 68.1,
+   "PM10": 157.8,
+   "NO2": 42.2,
+   "O3": 43.0,
+   "CO": 1.6,
+   "SO2": 14.4,
+   "NH3": 19.8
+  },
+  "aqi": 138.7,
+  "category": "Moderate",
+  "dominant": "PM10"
+ },
+ {
+  "name": "Bengaluru Summer median",
+  "input": {
+   "PM2.5": 35.8,
+   "PM10": 84.7,
+   "NO2": 25.9,
+   "O3": 44.7,
+   "CO": 0.9,
+   "SO2": 4.7,
+   "NH3": 17.4
+  },
+  "aqi": 84.7,
+  "category": "Satisfactory",
+  "dominant": "PM10"
+ },
+ {
+  "name": "Chennai Post-monsoon median",
+  "input": {
+   "PM2.5": 44.1,
+   "PM10": 64.3,
+   "NO2": 17.6,
+   "O3": 31.6,
+   "CO": 0.8,
+   "SO2": 7.8,
+   "NH3": 71.4
+  },
+  "aqi": 73.1,
+  "category": "Satisfactory",
+  "dominant": "PM2.5"
+ }
+]
