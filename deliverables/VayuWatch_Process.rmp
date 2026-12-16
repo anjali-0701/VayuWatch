@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?><process version="10.1.000">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="10.1.000" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <parameter key="random_seed" value="42"/>
+    <parameter key="send_mail" value="never"/>
+    <parameter key="encoding" value="SYSTEM"/>
+    <description align="left" color="yellow" colored="false" width="126">VayuWatch 360 - same-day AQI estimation (Delhi, Bengaluru, Mumbai, Chennai; CPCB city_day.csv). Leak-free: AQI_Bucket removed, imputation learned on training split only. Compares Linear Regression, Decision Tree, Random Forest, Gradient Boosted Trees on RMSE / MAE / squared correlation.</description>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="10.1.000" expanded="true" height="82" name="01 Read city_day.csv" width="90" x="45" y="34">
+        <parameter key="csv_file" value="city_day.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="trim_lines" value="false"/>
+        <parameter key="use_quotes" value="true"/>
+        <parameter key="quotes_character" value="&quot;"/>
+        <parameter key="first_row_as_names" value="true"/>
+        <parameter key="encoding" value="UTF-8"/>
+        <parameter key="date_format" value="yyyy-MM-dd"/>
+        <parameter key="read_not_matching_values_as_missings" value="true"/>
+      </operator>
+      <operator activated="true" class="filter_examples" compatibility="10.1.000" expanded="true" height="82" name="02 Filter 4 Cities" width="90" x="179" y="34">
+        <parameter key="condition_class" value="expression"/>
+        <parameter key="parameter_expression" value="City==&quot;Delhi&quot; || City==&quot;Bengaluru&quot; || City==&quot;Mumbai&quot; || City==&quot;Chennai&quot;"/>
+        <parameter key="invert_filter" value="false"/>
+      </operator>
+      <operator activated="true" class="filter_examples" compatibility="10.1.000" expanded="true" height="82" name="03 Keep Rows With AQI" width="90" x="313" y="34">
+        <parameter key="condition_class" value="expression"/>
+        <parameter key="parameter_expression" value="!missing(AQI)"/>
+        <parameter key="invert_filter" value="false"/>
+      </operator>
+      <operator activated="true" class="remove_duplicates" compatibility="10.1.000" expanded="true" height="82" name="04 Remove Duplicates" width="90" x="447" y="34">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="City|Date"/>
+        <parameter key="treat_missing_values_as_duplicates" value="false"/>
+      </operator>
+      <operator activated="true" class="generate_attributes" compatibility="10.1.000" expanded="true" height="82" name="05 Feature Engineering" width="90" x="581" y="34">
+        <list key="function_descriptions">
+          <parameter key="PM_Ratio" value="[PM2.5]/([PM10]+1)"/>
+          <parameter key="Combustion_Index" value="[NO2]/40+[CO]/1.0"/>
+        </list>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="10.1.000" expanded="true" height="82" name="06 Select Features (drop AQI_Bucket)" width="90" x="715" y="34">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="City|PM2.5|PM10|NO|NO2|NOx|NH3|CO|SO2|O3|Benzene|Toluene|PM_Ratio|Combustion_Index|AQI"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="10.1.000" expanded="true" height="82" name="07 Set Role AQI = label" width="90" x="849" y="34">
+        <parameter key="attribute_name" value="AQI"/>
+        <parameter key="target_role" value="label"/>
+      </operator>
+      <operator activated="true" class="nominal_to_numerical" compatibility="10.1.000" expanded="true" height="82" name="08 City One-Hot" width="90" x="983" y="34">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="City"/>
+        <parameter key="coding_type" value="dummy coding"/>
+        <parameter key="use_comparison_groups" value="false"/>
+      </operator>
+      <operator activated="true" class="write_csv" compatibility="10.1.000" expanded="true" height="82" name="09 Write Cleaned Dataset" width="90" x="983" y="187">
+        <parameter key="csv_file" value="VayuWatch_Dataset_Cleaned_RM.csv"/>
+        <parameter key="column_separator" value=","/>
+      </operator>
+      <operator activated="true" class="split_data" compatibility="10.1.000" expanded="true" height="82" name="10 Split 80-20" width="90" x="45" y="340">
+        <parameter key="sampling_type" value="shuffled sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <list key="partitions">
+          <parameter key="ratio" value="0.8"/>
+          <parameter key="ratio" value="0.2"/>
+        </list>
+      </operator>
+      <operator activated="true" class="replace_missing_values" compatibility="10.1.000" expanded="true" height="82" name="11 Impute (train stats only)" width="90" x="179" y="289">
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="default" value="average"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="10.1.000" expanded="true" height="82" name="11b Apply Imputation to Test" width="90" x="313" y="391">
+      </operator>
+      <operator activated="true" class="multiply" compatibility="10.1.000" expanded="true" height="82" name="12a Copy Train" width="90" x="447" y="289">
+      </operator>
+      <operator activated="true" class="multiply" compatibility="10.1.000" expanded="true" height="82" name="12b Copy Test" width="90" x="447" y="442">
+      </operator>
+      <operator activated="true" class="linear_regression" compatibility="10.1.000" expanded="true" height="82" name="13a Linear Regression" width="90" x="648" y="136">
+        <parameter key="feature_selection" value="none"/>
+        <parameter key="eliminate_colinear_features" value="true"/>
+        <parameter key="use_bias" value="true"/>
+        <parameter key="ridge" value="1.0E-8"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="10.1.000" expanded="true" height="82" name="14a Apply Linear Regression" width="90" x="782" y="136">
+      </operator>
+      <operator activated="true" class="performance_regression" compatibility="10.1.000" expanded="true" height="82" name="15a Performance Linear Regression" width="90" x="916" y="136">
+        <parameter key="main_criterion" value="root_mean_squared_error"/>
+        <parameter key="root_mean_squared_error" value="true"/>
+        <parameter key="absolute_error" value="true"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="squared_correlation" value="true"/>
+        <parameter key="correlation" value="true"/>
+      </operator>
+      <operator activated="true" class="concurrency:parallel_decision_tree" compatibility="10.1.000" expanded="true" height="82" name="13b Decision Tree" width="90" x="648" y="289">
+        <parameter key="criterion" value="least_square"/>
+        <parameter key="maximal_depth" value="10"/>
+        <parameter key="apply_pruning" value="false"/>
+        <parameter key="apply_prepruning" value="true"/>
+        <parameter key="minimal_leaf_size" value="5"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="10.1.000" expanded="true" height="82" name="14b Apply Decision Tree" width="90" x="782" y="289">
+      </operator>
+      <operator activated="true" class="performance_regression" compatibility="10.1.000" expanded="true" height="82" name="15b Performance Decision Tree" width="90" x="916" y="289">
+        <parameter key="main_criterion" value="root_mean_squared_error"/>
+        <parameter key="root_mean_squared_error" value="true"/>
+        <parameter key="absolute_error" value="true"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="squared_correlation" value="true"/>
+        <parameter key="correlation" value="true"/>
+      </operator>
+      <operator activated="true" class="concurrency:parallel_random_forest" compatibility="10.1.000" expanded="true" height="82" name="13c Random Forest" width="90" x="648" y="442">
+        <parameter key="number_of_trees" value="300"/>
+        <parameter key="criterion" value="least_square"/>
+        <parameter key="maximal_depth" value="20"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="10.1.000" expanded="true" height="82" name="14c Apply Random Forest" width="90" x="782" y="442">
+      </operator>
+      <operator activated="true" class="performance_regression" compatibility="10.1.000" expanded="true" height="82" name="15c Performance Random Forest" width="90" x="916" y="442">
+        <parameter key="main_criterion" value="root_mean_squared_error"/>
+        <parameter key="root_mean_squared_error" value="true"/>
+        <parameter key="absolute_error" value="true"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="squared_correlation" value="true"/>
+        <parameter key="correlation" value="true"/>
+      </operator>
+      <operator activated="true" class="h2o:gradient_boosted_trees" compatibility="10.1.000" expanded="true" height="82" name="13d Gradient Boosted Trees" width="90" x="648" y="595">
+        <parameter key="number_of_trees" value="400"/>
+        <parameter key="learning_rate" value="0.05"/>
+        <parameter key="maximal_depth" value="5"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="10.1.000" expanded="true" height="82" name="14d Apply Gradient Boosted Trees" width="90" x="782" y="595">
+      </operator>
+      <operator activated="true" class="performance_regression" compatibility="10.1.000" expanded="true" height="82" name="15d Performance Gradient Boosted Trees" width="90" x="916" y="595">
+        <parameter key="main_criterion" value="root_mean_squared_error"/>
+        <parameter key="root_mean_squared_error" value="true"/>
+        <parameter key="absolute_error" value="true"/>
+        <parameter key="relative_error" value="false"/>
+        <parameter key="squared_correlation" value="true"/>
+        <parameter key="correlation" value="true"/>
+      </operator>
+      <connect from_op="12a Copy Train" from_port="output 1" to_op="13a Linear Regression" to_port="training set"/>
+      <connect from_op="13a Linear Regression" from_port="model" to_op="14a Apply Linear Regression" to_port="model"/>
+      <connect from_op="12b Copy Test" from_port="output 1" to_op="14a Apply Linear Regression" to_port="unlabelled data"/>
+      <connect from_op="14a Apply Linear Regression" from_port="labelled data" to_op="15a Performance Linear Regression" to_port="labelled data"/>
+      <connect from_op="15a Performance Linear Regression" from_port="performance" to_op="Process" to_port="result 1"/>
+      <connect from_op="12a Copy Train" from_port="output 2" to_op="13b Decision Tree" to_port="training set"/>
+      <connect from_op="13b Decision Tree" from_port="model" to_op="14b Apply Decision Tree" to_port="model"/>
+      <connect from_op="12b Copy Test" from_port="output 2" to_op="14b Apply Decision Tree" to_port="unlabelled data"/>
+      <connect from_op="14b Apply Decision Tree" from_port="labelled data" to_op="15b Performance Decision Tree" to_port="labelled data"/>
+      <connect from_op="15b Performance Decision Tree" from_port="performance" to_op="Process" to_port="result 2"/>
+      <connect from_op="12a Copy Train" from_port="output 3" to_op="13c Random Forest" to_port="training set"/>
+      <connect from_op="13c Random Forest" from_port="model" to_op="14c Apply Random Forest" to_port="model"/>
+      <connect from_op="12b Copy Test" from_port="output 3" to_op="14c Apply Random Forest" to_port="unlabelled data"/>
+      <connect from_op="14c Apply Random Forest" from_port="labelled data" to_op="15c Performance Random Forest" to_port="labelled data"/>
+      <connect from_op="15c Performance Random Forest" from_port="performance" to_op="Process" to_port="result 3"/>
+      <connect from_op="12a Copy Train" from_port="output 4" to_op="13d Gradient Boosted Trees" to_port="training set"/>
+      <connect from_op="13d Gradient Boosted Trees" from_port="model" to_op="14d Apply Gradient Boosted Trees" to_port="model"/>
+      <connect from_op="12b Copy Test" from_port="output 4" to_op="14d Apply Gradient Boosted Trees" to_port="unlabelled data"/>
+      <connect from_op="14d Apply Gradient Boosted Trees" from_port="labelled data" to_op="15d Performance Gradient Boosted Trees" to_port="labelled data"/>
+      <connect from_op="15d Performance Gradient Boosted Trees" from_port="performance" to_op="Process" to_port="result 4"/>
+      <connect from_op="01 Read city_day.csv" from_port="output" to_op="02 Filter 4 Cities" to_port="example set input"/>
+      <connect from_op="02 Filter 4 Cities" from_port="example set output" to_op="03 Keep Rows With AQI" to_port="example set input"/>
+      <connect from_op="03 Keep Rows With AQI" from_port="example set output" to_op="04 Remove Duplicates" to_port="example set input"/>
+      <connect from_op="04 Remove Duplicates" from_port="example set output" to_op="05 Feature Engineering" to_port="example set input"/>
+      <connect from_op="05 Feature Engineering" from_port="example set output" to_op="06 Select Features (drop AQI_Bucket)" to_port="example set input"/>
+      <connect from_op="06 Select Features (drop AQI_Bucket)" from_port="example set output" to_op="07 Set Role AQI = label" to_port="example set input"/>
+      <connect from_op="07 Set Role AQI = label" from_port="example set output" to_op="08 City One-Hot" to_port="example set input"/>
+      <connect from_op="08 City One-Hot" from_port="example set output" to_op="09 Write Cleaned Dataset" to_port="input"/>
+      <connect from_op="09 Write Cleaned Dataset" from_port="through" to_op="10 Split 80-20" to_port="example set"/>
+      <connect from_op="10 Split 80-20" from_port="partition 1" to_op="11 Impute (train stats only)" to_port="example set input"/>
+      <connect from_op="10 Split 80-20" from_port="partition 2" to_op="11b Apply Imputation to Test" to_port="unlabelled data"/>
+      <connect from_op="11 Impute (train stats only)" from_port="preprocessing model" to_op="11b Apply Imputation to Test" to_port="model"/>
+      <connect from_op="11 Impute (train stats only)" from_port="example set output" to_op="12a Copy Train" to_port="input"/>
+      <connect from_op="11b Apply Imputation to Test" from_port="labelled data" to_op="12b Copy Test" to_port="input"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+      <portSpacing port="sink_result 3" spacing="0"/>
+      <portSpacing port="sink_result 4" spacing="0"/>
+      <portSpacing port="sink_result 5" spacing="0"/>
+    </process>
+  </operator>
+</process>
