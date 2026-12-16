@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Setup: create venv + install", "type": "shell",
+      "command": "python -m venv .venv && ${command:python.interpreterPath} -m pip install -r requirements.txt",
+      "windows": { "command": "python -m venv .venv; .venv\\Scripts\\python -m pip install -r requirements.txt" }, "problemMatcher": [] },
+    { "label": "2. Run ML pipeline", "type": "shell",
+      "command": "${command:python.interpreterPath} ml/pipeline.py --data data/raw/city_day.csv --out outputs --team VayuWatch", "problemMatcher": [] },
+    { "label": "3. Render charts", "type": "shell", "command": "${command:python.interpreterPath} ml/charts.py outputs", "problemMatcher": [] },
+    { "label": "4. Generate RapidMiner .rmp", "type": "shell",
+      "command": "${command:python.interpreterPath} rapidminer/make_rmp.py --team VayuWatch --csv city_day.csv --out deliverables/VayuWatch_Process.rmp", "problemMatcher": [] },
+    { "label": "5. Build workstation (frontend/index.html)", "type": "shell", "command": "${command:python.interpreterPath} frontend/build.py", "problemMatcher": [] },
+    { "label": "6. Run tests", "type": "shell", "command": "${command:python.interpreterPath} tests/test_vayuwatch.py", "group": "test", "problemMatcher": [] },
+    { "label": "7. Build deck (needs npm install)", "type": "shell", "command": "npm run deck", "problemMatcher": [] },
+    { "label": "Run everything (2 to 6)", "dependsOrder": "sequence",
+      "dependsOn": ["2. Run ML pipeline", "3. Render charts", "4. Generate RapidMiner .rmp", "5. Build workstation (frontend/index.html)", "6. Run tests"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] }
+  ]
+}

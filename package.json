@@ -1,0 +1,14 @@
+{
+  "name": "vayuwatch360",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VayuWatch 360 - AI Datathon 2026 (BMSCE): deck and report builders",
+  "scripts": {
+    "deck": "node deck/build_deck.js VayuWatch",
+    "docs": "node docs/build_docs.js VayuWatch"
+  },
+  "dependencies": {
+    "docx": "^9.0.0",
+    "pptxgenjs": "^3.12.0"
+  }
+}

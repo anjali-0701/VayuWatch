@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Debug: ML pipeline", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/ml/pipeline.py",
+      "args": ["--data", "data/raw/city_day.csv", "--out", "outputs", "--team", "VayuWatch"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Debug: tests", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/tests/test_vayuwatch.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ]
+}

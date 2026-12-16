@@ -1,0 +1,9 @@
+{
+  "python.analysis.extraPaths": ["${workspaceFolder}/ml"],
+  "python.terminal.activateEnvironment": true,
+  "files.exclude": { "**/__pycache__": true, "node_modules": true },
+  "files.associations": { "*.rmp": "xml" },
+  "search.exclude": { "outputs/dashboard_data.json": true, "frontend/index.html": true, "data/raw": true },
+  "editor.formatOnSave": false,
+  "liveServer.settings.root": "/frontend"
+}
