@@ -1,0 +1,62 @@
+[
+ {
+  "time": "2026-12-17 00:14:09",
+  "message": "Loaded data/raw/city_day.csv: 29531 rows x 16 cols"
+ },
+ {
+  "time": "2026-12-17 00:14:09",
+  "message": "4-city subset: 8036 rows"
+ },
+ {
+  "time": "2026-12-17 00:14:09",
+  "message": "Modelling rows (AQI present): 6568"
+ },
+ {
+  "time": "2026-12-17 00:14:10",
+  "message": "CPCB formula vs dataset AQI: {'MAE': 27.702782706274068, 'RMSE': 42.83307809782958, 'R2': 0.8332609114563763, 'n': 6557, 'coverage_pct': 99.8}"
+ },
+ {
+  "time": "2026-12-17 00:14:10",
+  "message": "Wrote outputs/VayuWatch_Dataset_Cleaned.csv"
+ },
+ {
+  "time": "2026-12-17 00:14:10",
+  "message": "Linear Regression: test {'MAE': 23.833264975188285, 'RMSE': 34.872420233943494, 'R2': 0.8900523083447934, 'n': 1314} | cv5 R2 0.8809"
+ },
+ {
+  "time": "2026-12-17 00:14:10",
+  "message": "Decision Tree: test {'MAE': 22.431128635470575, 'RMSE': 33.7642855050533, 'R2': 0.8969288635467614, 'n': 1314} | cv5 R2 0.8895"
+ },
+ {
+  "time": "2026-12-17 00:14:39",
+  "message": "Random Forest: test {'MAE': 17.395619797982054, 'RMSE': 26.868335682731992, 'R2': 0.9347315246501096, 'n': 1314} | cv5 R2 0.9274"
+ },
+ {
+  "time": "2026-12-17 00:14:45",
+  "message": "Gradient Boosting: test {'MAE': 17.287930308601823, 'RMSE': 26.646399640931094, 'R2': 0.9358053240445032, 'n': 1314} | cv5 R2 0.9285"
+ },
+ {
+  "time": "2026-12-17 00:14:45",
+  "message": "Best model by 5-fold CV RMSE: Gradient Boosting"
+ },
+ {
+  "time": "2026-12-17 00:14:46",
+  "message": "Temporal split (Gradient Boosting): {'train': '2015-2018', 'test': '2019-2020', 'MAE': 14.93579765039037, 'RMSE': 20.97937979109955, 'R2': 0.9367394189085015, 'n': 2192}"
+ },
+ {
+  "time": "2026-12-17 00:14:49",
+  "message": "Leave-one-city-out: {'Delhi': 0.39, 'Bengaluru': 0.042, 'Mumbai': 0.57, 'Chennai': 0.524}"
+ },
+ {
+  "time": "2026-12-17 00:14:58",
+  "message": "Monte Carlo Shapley explanations done"
+ },
+ {
+  "time": "2026-12-17 00:14:58",
+  "message": "Anomalies flagged: 393"
+ },
+ {
+  "time": "2026-12-17 00:14:58",
+  "message": "Next-day forecast: {'MAE': 16.913998981522923, 'RMSE': 26.029190574648027, 'R2': 0.9019481794726859, 'n': 2188} vs persistence {'MAE': 18.895338208409505, 'RMSE': 31.540657432875253, 'R2': 0.8560287357337244, 'n': 2188}"
+ }
+]

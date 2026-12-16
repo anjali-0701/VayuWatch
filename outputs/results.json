@@ -1,0 +1,982 @@
+{
+ "generated": "2026-12-17 00:14:09",
+ "source_file": "city_day.csv",
+ "audit_full": {
+  "rows": 29531,
+  "columns": [
+   "City",
+   "Date",
+   "PM2.5",
+   "PM10",
+   "NO",
+   "NO2",
+   "NOx",
+   "NH3",
+   "CO",
+   "SO2",
+   "O3",
+   "Benzene",
+   "Toluene",
+   "Xylene",
+   "AQI",
+   "AQI_Bucket"
+  ],
+  "dtypes": {
+   "City": "str",
+   "Date": "datetime64[us]",
+   "PM2.5": "float64",
+   "PM10": "float64",
+   "NO": "float64",
+   "NO2": "float64",
+   "NOx": "float64",
+   "NH3": "float64",
+   "CO": "float64",
+   "SO2": "float64",
+   "O3": "float64",
+   "Benzene": "float64",
+   "Toluene": "float64",
+   "Xylene": "float64",
+   "AQI": "float64",
+   "AQI_Bucket": "str"
+  },
+  "cities": 26,
+  "city_list": [
+   "Ahmedabad",
+   "Aizawl",
+   "Amaravati",
+   "Amritsar",
+   "Bengaluru",
+   "Bhopal",
+   "Brajrajnagar",
+   "Chandigarh",
+   "Chennai",
+   "Coimbatore",
+   "Delhi",
+   "Ernakulam",
+   "Gurugram",
+   "Guwahati",
+   "Hyderabad",
+   "Jaipur",
+   "Jorapokhar",
+   "Kochi",
+   "Kolkata",
+   "Lucknow",
+   "Mumbai",
+   "Patna",
+   "Shillong",
+   "Talcher",
+   "Thiruvananthapuram",
+   "Visakhapatnam"
+  ],
+  "date_min": "2015-01-01",
+  "date_max": "2020-07-01",
+  "duplicate_rows": 0,
+  "duplicate_city_date": 0,
+  "missing_pct": {
+   "City": 0.0,
+   "Date": 0.0,
+   "PM2.5": 15.57,
+   "PM10": 37.72,
+   "NO": 12.13,
+   "NO2": 12.14,
+   "NOx": 14.17,
+   "NH3": 34.97,
+   "CO": 6.97,
+   "SO2": 13.05,
+   "O3": 13.62,
+   "Benzene": 19.04,
+   "Toluene": 27.23,
+   "Xylene": 61.32,
+   "AQI": 15.85,
+   "AQI_Bucket": 15.85
+  },
+  "aqi_missing": 4681,
+  "units": {
+   "PM2.5": "ug/m3",
+   "PM10": "ug/m3",
+   "NO": "ug/m3",
+   "NO2": "ug/m3",
+   "NOx": "ug/m3",
+   "NH3": "ug/m3",
+   "CO": "mg/m3",
+   "SO2": "ug/m3",
+   "O3": "ug/m3",
+   "Benzene": "ug/m3",
+   "Toluene": "ug/m3",
+   "Xylene": "ug/m3"
+  }
+ },
+ "subset_rows_before_cleaning": 8036,
+ "audit_subset": {
+  "rows": 8036,
+  "columns": [
+   "City",
+   "Date",
+   "PM2.5",
+   "PM10",
+   "NO",
+   "NO2",
+   "NOx",
+   "NH3",
+   "CO",
+   "SO2",
+   "O3",
+   "Benzene",
+   "Toluene",
+   "Xylene",
+   "AQI",
+   "AQI_Bucket"
+  ],
+  "dtypes": {
+   "City": "str",
+   "Date": "datetime64[us]",
+   "PM2.5": "float64",
+   "PM10": "float64",
+   "NO": "float64",
+   "NO2": "float64",
+   "NOx": "float64",
+   "NH3": "float64",
+   "CO": "float64",
+   "SO2": "float64",
+   "O3": "float64",
+   "Benzene": "float64",
+   "Toluene": "float64",
+   "Xylene": "float64",
+   "AQI": "float64",
+   "AQI_Bucket": "str"
+  },
+  "cities": 4,
+  "city_list": [
+   "Bengaluru",
+   "Chennai",
+   "Delhi",
+   "Mumbai"
+  ],
+  "date_min": "2015-01-01",
+  "date_max": "2020-07-01",
+  "duplicate_rows": 0,
+  "duplicate_city_date": 0,
+  "missing_pct": {
+   "City": 0.0,
+   "Date": 0.0,
+   "PM2.5": 18.54,
+   "PM10": 42.19,
+   "NO": 16.0,
+   "NO2": 16.14,
+   "NOx": 6.71,
+   "NH3": 28.47,
+   "CO": 0.76,
+   "SO2": 17.07,
+   "O3": 18.53,
+   "Benzene": 9.47,
+   "Toluene": 16.66,
+   "Xylene": 72.09,
+   "AQI": 18.27,
+   "AQI_Bucket": 18.27
+  },
+  "aqi_missing": 1468,
+  "units": {
+   "PM2.5": "ug/m3",
+   "PM10": "ug/m3",
+   "NO": "ug/m3",
+   "NO2": "ug/m3",
+   "NOx": "ug/m3",
+   "NH3": "ug/m3",
+   "CO": "mg/m3",
+   "SO2": "ug/m3",
+   "O3": "ug/m3",
+   "Benzene": "ug/m3",
+   "Toluene": "ug/m3",
+   "Xylene": "ug/m3"
+  }
+ },
+ "duplicates_removed": 0,
+ "rows_dropped_missing_target": 1468,
+ "modelling_rows": 6568,
+ "rows_per_city": {
+  "Delhi": 1999,
+  "Bengaluru": 1910,
+  "Chennai": 1884,
+  "Mumbai": 775
+ },
+ "formula_vs_dataset": {
+  "MAE": 27.702782706274068,
+  "RMSE": 42.83307809782958,
+  "R2": 0.8332609114563763,
+  "n": 6557,
+  "coverage_pct": 99.8
+ },
+ "models": {
+  "Linear Regression": {
+   "test": {
+    "MAE": 23.833264975188285,
+    "RMSE": 34.872420233943494,
+    "R2": 0.8900523083447934,
+    "n": 1314
+   },
+   "cv5": {
+    "MAE": 24.40481916900753,
+    "RMSE": 36.09317124807093,
+    "R2": 0.8808587552651226,
+    "R2_std": 0.007882820633005353
+   },
+   "seconds": 0.1
+  },
+  "Decision Tree": {
+   "test": {
+    "MAE": 22.431128635470575,
+    "RMSE": 33.7642855050533,
+    "R2": 0.8969288635467614,
+    "n": 1314
+   },
+   "cv5": {
+    "MAE": 22.567542591334735,
+    "RMSE": 34.59352447192255,
+    "R2": 0.8895230162674197,
+    "R2_std": 0.018953802611648033
+   },
+   "seconds": 0.3
+  },
+  "Random Forest": {
+   "test": {
+    "MAE": 17.395619797982054,
+    "RMSE": 26.868335682731992,
+    "R2": 0.9347315246501096,
+    "n": 1314
+   },
+   "cv5": {
+    "MAE": 17.735216090646624,
+    "RMSE": 28.060223371719008,
+    "R2": 0.9274083305273683,
+    "R2_std": 0.011155719898045974
+   },
+   "seconds": 28.7
+  },
+  "Gradient Boosting": {
+   "test": {
+    "MAE": 17.287930308601823,
+    "RMSE": 26.646399640931094,
+    "R2": 0.9358053240445032,
+    "n": 1314
+   },
+   "cv5": {
+    "MAE": 17.766532984761767,
+    "RMSE": 27.866253430123397,
+    "R2": 0.9284559270359211,
+    "R2_std": 0.010618489012154172
+   },
+   "seconds": 6.1
+  }
+ },
+ "best_model": "Gradient Boosting",
+ "error_by_category": {
+  "Good": {
+   "MAE": 13.375802417662973,
+   "RMSE": 17.77705181157197,
+   "R2": -6.901467218584921,
+   "n": 30
+  },
+  "Satisfactory": {
+   "MAE": 9.374377235834507,
+   "RMSE": 14.452913309656747,
+   "R2": -0.23843656213341458,
+   "n": 537
+  },
+  "Moderate": {
+   "MAE": 18.39320214480021,
+   "RMSE": 25.74683939330191,
+   "R2": 0.13511970298515763,
+   "n": 444
+  },
+  "Poor": {
+   "MAE": 30.277890858344627,
+   "RMSE": 39.31260158701827,
+   "R2": -0.6961363931568783,
+   "n": 147
+  },
+  "Very Poor": {
+   "MAE": 26.809344308245745,
+   "RMSE": 40.07165582882092,
+   "R2": -1.1683870423331593,
+   "n": 109
+  },
+  "Severe": {
+   "MAE": 37.050543388575214,
+   "RMSE": 49.419787309014204,
+   "R2": 0.38836623269774306,
+   "n": 47
+  }
+ },
+ "error_by_city": {
+  "Delhi": {
+   "MAE": 24.55366403218963,
+   "RMSE": 34.59510468618305,
+   "R2": 0.9134795491794441,
+   "n": 400
+  },
+  "Bengaluru": {
+   "MAE": 13.562452151339237,
+   "RMSE": 22.88233796853598,
+   "R2": 0.652547433644513,
+   "n": 382
+  },
+  "Mumbai": {
+   "MAE": 8.402782086644818,
+   "RMSE": 12.519650808516559,
+   "R2": 0.921863970179481,
+   "n": 155
+  },
+  "Chennai": {
+   "MAE": 17.006861717202668,
+   "RMSE": 24.696622434836705,
+   "R2": 0.7560695373536097,
+   "n": 377
+  }
+ },
+ "category_accuracy": 0.7952815829528158,
+ "temporal_split": {
+  "train": "2015-2018",
+  "test": "2019-2020",
+  "MAE": 14.93579765039037,
+  "RMSE": 20.97937979109955,
+  "R2": 0.9367394189085015,
+  "n": 2192
+ },
+ "leave_one_city_out": {
+  "Delhi": {
+   "MAE": 69.02600917365918,
+   "RMSE": 93.36347766696035,
+   "R2": 0.3896706866281239,
+   "n": 1999
+  },
+  "Bengaluru": {
+   "MAE": 25.825572308902498,
+   "RMSE": 39.0592177490815,
+   "R2": 0.04191574904092421,
+   "n": 1910
+  },
+  "Mumbai": {
+   "MAE": 23.279673695407286,
+   "RMSE": 31.083200221441178,
+   "R2": 0.5695353415812664,
+   "n": 775
+  },
+  "Chennai": {
+   "MAE": 23.050189847099954,
+   "RMSE": 35.84830107834861,
+   "R2": 0.5238861811361533,
+   "n": 1884
+  }
+ },
+ "permutation_importance": [
+  {
+   "feature": "PM2.5",
+   "r2_drop": 0.6459415031911321,
+   "importance": 0.6459415031911321,
+   "std": 0.02067766708097413
+  },
+  {
+   "feature": "PM10",
+   "r2_drop": 0.06587109163561887,
+   "importance": 0.06587109163561887,
+   "std": 0.0037337968390320064
+  },
+  {
+   "feature": "Combustion_Index",
+   "r2_drop": 0.038578003166659144,
+   "importance": 0.038578003166659144,
+   "std": 0.0018115942584559397
+  },
+  {
+   "feature": "City",
+   "r2_drop": 0.03410574981394353,
+   "importance": 0.03410574981394353,
+   "std": 0.0023820705303234024
+  },
+  {
+   "feature": "CO",
+   "r2_drop": 0.024018758285917784,
+   "importance": 0.024018758285917784,
+   "std": 0.0010538134398046747
+  },
+  {
+   "feature": "O3",
+   "r2_drop": 0.014506880469809358,
+   "importance": 0.014506880469809358,
+   "std": 0.0009742908649811494
+  },
+  {
+   "feature": "NOx",
+   "r2_drop": 0.013751877635519938,
+   "importance": 0.013751877635519938,
+   "std": 0.0011163761075772148
+  },
+  {
+   "feature": "Toluene",
+   "r2_drop": 0.0046608342962984215,
+   "importance": 0.0046608342962984215,
+   "std": 0.0009400324271235804
+  },
+  {
+   "feature": "SO2",
+   "r2_drop": 0.0040573339564917935,
+   "importance": 0.0040573339564917935,
+   "std": 0.0006196182656593377
+  },
+  {
+   "feature": "NH3",
+   "r2_drop": 0.003436846729815435,
+   "importance": 0.003436846729815435,
+   "std": 0.0006418804223101234
+  },
+  {
+   "feature": "PM_Ratio",
+   "r2_drop": 0.0031539077982359774,
+   "importance": 0.0031539077982359774,
+   "std": 0.0004648777078290138
+  },
+  {
+   "feature": "NO",
+   "r2_drop": 0.002571513906206657,
+   "importance": 0.002571513906206657,
+   "std": 0.0006223691446621033
+  },
+  {
+   "feature": "Month",
+   "r2_drop": 0.0025198246781195865,
+   "importance": 0.0025198246781195865,
+   "std": 0.0006676131608352502
+  },
+  {
+   "feature": "NO2",
+   "r2_drop": 0.0021665773664256704,
+   "importance": 0.0021665773664256704,
+   "std": 0.0005593424805640654
+  },
+  {
+   "feature": "Benzene",
+   "r2_drop": 0.0013605079463934523,
+   "importance": 0.0013605079463934523,
+   "std": 0.0006855390239235575
+  }
+ ],
+ "rf_impurity_importance": [
+  {
+   "feature": "PM2.5",
+   "importance": 0.7822525593280728
+  },
+  {
+   "feature": "PM10",
+   "importance": 0.08702891320337587
+  },
+  {
+   "feature": "Combustion_Index",
+   "importance": 0.02499363964586713
+  },
+  {
+   "feature": "City_Delhi",
+   "importance": 0.0242035790580285
+  },
+  {
+   "feature": "CO",
+   "importance": 0.016418181677559485
+  },
+  {
+   "feature": "O3",
+   "importance": 0.010996126001801077
+  },
+  {
+   "feature": "NOx",
+   "importance": 0.009009251536739869
+  },
+  {
+   "feature": "Toluene",
+   "importance": 0.006813115176584959
+  },
+  {
+   "feature": "SO2",
+   "importance": 0.006115268862575319
+  },
+  {
+   "feature": "PM_Ratio",
+   "importance": 0.0057774724147710245
+  },
+  {
+   "feature": "NO2",
+   "importance": 0.005722716169267259
+  },
+  {
+   "feature": "NO",
+   "importance": 0.005231695772952205
+  },
+  {
+   "feature": "NH3",
+   "importance": 0.0049660358426066855
+  },
+  {
+   "feature": "Benzene",
+   "importance": 0.004331487836302861
+  },
+  {
+   "feature": "City_Bengaluru",
+   "importance": 0.002774746702181153
+  }
+ ],
+ "linear_coefficients_standardised": {
+  "PM2.5": 50.63871035357062,
+  "PM10": 29.45504952518689,
+  "NO": -2.250473680141879,
+  "NO2": 4.04307750333301,
+  "NOx": 7.055799863842006,
+  "NH3": -1.879986671277433,
+  "CO": 24.52687146692356,
+  "SO2": 3.7057633169118693,
+  "O3": 4.987587655706636,
+  "Benzene": 0.3021625892226226,
+  "Toluene": -2.480377476240923,
+  "PM_Ratio": -0.6701341993968163,
+  "Combustion_Index": -10.714680161054751,
+  "Month": -0.7611573963870135,
+  "City_Bengaluru": -12.819278185973792,
+  "City_Chennai": -1.3072066360248686,
+  "City_Delhi": 26.003349423673484,
+  "City_Mumbai": -11.876864601674859
+ },
+ "shap_global_mean_abs": [
+  {
+   "feature": "PM2.5",
+   "mean_abs": 46.165975
+  },
+  {
+   "feature": "PM10",
+   "mean_abs": 15.728683333333333
+  },
+  {
+   "feature": "City",
+   "mean_abs": 12.763158333333333
+  },
+  {
+   "feature": "Combustion_Index",
+   "mean_abs": 8.340641666666667
+  },
+  {
+   "feature": "CO",
+   "mean_abs": 5.713075
+  },
+  {
+   "feature": "O3",
+   "mean_abs": 5.073125000000001
+  },
+  {
+   "feature": "NOx",
+   "mean_abs": 4.6175999999999995
+  },
+  {
+   "feature": "Toluene",
+   "mean_abs": 2.5279583333333333
+  },
+  {
+   "feature": "NH3",
+   "mean_abs": 2.3730666666666664
+  },
+  {
+   "feature": "NO",
+   "mean_abs": 2.0197333333333334
+  },
+  {
+   "feature": "Month",
+   "mean_abs": 1.7105
+  },
+  {
+   "feature": "Benzene",
+   "mean_abs": 1.4908750000000002
+  },
+  {
+   "feature": "SO2",
+   "mean_abs": 1.4782916666666668
+  },
+  {
+   "feature": "PM_Ratio",
+   "mean_abs": 1.317225
+  },
+  {
+   "feature": "NO2",
+   "mean_abs": 1.3039166666666666
+  }
+ ],
+ "shap_base_value": 166.99099609779086,
+ "anomaly_summary": {
+  "total_flags": 393,
+  "by_city": {
+   "Chennai": 132,
+   "Delhi": 125,
+   "Bengaluru": 99,
+   "Mumbai": 37
+  },
+  "by_severity": {
+   "Elevated": 241,
+   "High": 96,
+   "Critical": 56
+  },
+  "insufficient_history_records": 120,
+  "rule": "z >= 2 AND AQI - mean30 >= 30; baseline = previous 30 records (current excluded)"
+ },
+ "forecast_next_day": {
+  "model": {
+   "MAE": 16.913998981522923,
+   "RMSE": 26.029190574648027,
+   "R2": 0.9019481794726859,
+   "n": 2188
+  },
+  "persistence_baseline": {
+   "MAE": 18.895338208409505,
+   "RMSE": 31.540657432875253,
+   "R2": 0.8560287357337244,
+   "n": 2188
+  },
+  "train": "2015-2018",
+  "test": "2019-2020",
+  "note": "Predicts tomorrow's AQI from today's observations and lags. Experimental."
+ },
+ "correlation": {
+  "PM2.5": {
+   "PM2.5": 1.0,
+   "PM10": 0.887,
+   "NO": 0.682,
+   "NO2": 0.683,
+   "NOx": 0.554,
+   "NH3": 0.214,
+   "CO": 0.125,
+   "SO2": 0.476,
+   "O3": 0.407,
+   "Benzene": 0.167,
+   "Toluene": 0.409,
+   "Xylene": 0.174,
+   "AQI": 0.887
+  },
+  "PM10": {
+   "PM2.5": 0.887,
+   "PM10": 1.0,
+   "NO": 0.725,
+   "NO2": 0.773,
+   "NOx": 0.593,
+   "NH3": 0.527,
+   "CO": 0.287,
+   "SO2": 0.575,
+   "O3": 0.464,
+   "Benzene": 0.631,
+   "Toluene": 0.529,
+   "Xylene": 0.171,
+   "AQI": 0.919
+  },
+  "NO": {
+   "PM2.5": 0.682,
+   "PM10": 0.725,
+   "NO": 1.0,
+   "NO2": 0.752,
+   "NOx": 0.734,
+   "NH3": 0.096,
+   "CO": 0.074,
+   "SO2": 0.634,
+   "O3": 0.324,
+   "Benzene": 0.153,
+   "Toluene": 0.441,
+   "Xylene": 0.197,
+   "AQI": 0.68
+  },
+  "NO2": {
+   "PM2.5": 0.683,
+   "PM10": 0.773,
+   "NO": 0.752,
+   "NO2": 1.0,
+   "NOx": 0.677,
+   "NH3": 0.055,
+   "CO": 0.075,
+   "SO2": 0.564,
+   "O3": 0.485,
+   "Benzene": 0.131,
+   "Toluene": 0.352,
+   "Xylene": 0.128,
+   "AQI": 0.706
+  },
+  "NOx": {
+   "PM2.5": 0.554,
+   "PM10": 0.593,
+   "NO": 0.734,
+   "NO2": 0.677,
+   "NOx": 1.0,
+   "NH3": 0.038,
+   "CO": 0.117,
+   "SO2": 0.547,
+   "O3": 0.471,
+   "Benzene": 0.135,
+   "Toluene": 0.44,
+   "Xylene": 0.242,
+   "AQI": 0.616
+  },
+  "NH3": {
+   "PM2.5": 0.214,
+   "PM10": 0.527,
+   "NO": 0.096,
+   "NO2": 0.055,
+   "NOx": 0.038,
+   "NH3": 1.0,
+   "CO": 0.019,
+   "SO2": 0.087,
+   "O3": 0.067,
+   "Benzene": 0.008,
+   "Toluene": 0.016,
+   "Xylene": 0.16,
+   "AQI": 0.164
+  },
+  "CO": {
+   "PM2.5": 0.125,
+   "PM10": 0.287,
+   "NO": 0.074,
+   "NO2": 0.075,
+   "NOx": 0.117,
+   "NH3": 0.019,
+   "CO": 1.0,
+   "SO2": 0.005,
+   "O3": 0.013,
+   "Benzene": 0.115,
+   "Toluene": 0.219,
+   "Xylene": 0.501,
+   "AQI": 0.266
+  },
+  "SO2": {
+   "PM2.5": 0.476,
+   "PM10": 0.575,
+   "NO": 0.634,
+   "NO2": 0.564,
+   "NOx": 0.547,
+   "NH3": 0.087,
+   "CO": 0.005,
+   "SO2": 1.0,
+   "O3": 0.354,
+   "Benzene": 0.116,
+   "Toluene": 0.322,
+   "Xylene": -0.084,
+   "AQI": 0.535
+  },
+  "O3": {
+   "PM2.5": 0.407,
+   "PM10": 0.464,
+   "NO": 0.324,
+   "NO2": 0.485,
+   "NOx": 0.471,
+   "NH3": 0.067,
+   "CO": 0.013,
+   "SO2": 0.354,
+   "O3": 1.0,
+   "Benzene": 0.055,
+   "Toluene": 0.129,
+   "Xylene": 0.004,
+   "AQI": 0.472
+  },
+  "Benzene": {
+   "PM2.5": 0.167,
+   "PM10": 0.631,
+   "NO": 0.153,
+   "NO2": 0.131,
+   "NOx": 0.135,
+   "NH3": 0.008,
+   "CO": 0.115,
+   "SO2": 0.116,
+   "O3": 0.055,
+   "Benzene": 1.0,
+   "Toluene": 0.204,
+   "Xylene": 0.344,
+   "AQI": 0.174
+  },
+  "Toluene": {
+   "PM2.5": 0.409,
+   "PM10": 0.529,
+   "NO": 0.441,
+   "NO2": 0.352,
+   "NOx": 0.44,
+   "NH3": 0.016,
+   "CO": 0.219,
+   "SO2": 0.322,
+   "O3": 0.129,
+   "Benzene": 0.204,
+   "Toluene": 1.0,
+   "Xylene": 0.178,
+   "AQI": 0.426
+  },
+  "Xylene": {
+   "PM2.5": 0.174,
+   "PM10": 0.171,
+   "NO": 0.197,
+   "NO2": 0.128,
+   "NOx": 0.242,
+   "NH3": 0.16,
+   "CO": 0.501,
+   "SO2": -0.084,
+   "O3": 0.004,
+   "Benzene": 0.344,
+   "Toluene": 0.178,
+   "Xylene": 1.0,
+   "AQI": 0.231
+  },
+  "AQI": {
+   "PM2.5": 0.887,
+   "PM10": 0.919,
+   "NO": 0.68,
+   "NO2": 0.706,
+   "NOx": 0.616,
+   "NH3": 0.164,
+   "CO": 0.266,
+   "SO2": 0.535,
+   "O3": 0.472,
+   "Benzene": 0.174,
+   "Toluene": 0.426,
+   "Xylene": 0.231,
+   "AQI": 1.0
+  }
+ },
+ "seasonal": {
+  "Bengaluru": {
+   "Monsoon": 81.0,
+   "Post-monsoon": 96.0,
+   "Summer": 97.6,
+   "Winter": 107.7
+  },
+  "Chennai": {
+   "Monsoon": 109.9,
+   "Post-monsoon": 120.0,
+   "Summer": 112.5,
+   "Winter": 119.7
+  },
+  "Delhi": {
+   "Monsoon": 159.1,
+   "Post-monsoon": 356.4,
+   "Summer": 243.2,
+   "Winter": 343.2
+  },
+  "Mumbai": {
+   "Monsoon": 69.4,
+   "Post-monsoon": 126.1,
+   "Summer": 90.7,
+   "Winter": 163.3
+  }
+ },
+ "yearly": {
+  "Bengaluru": {
+   "2015": 112.6,
+   "2016": 105.6,
+   "2017": 87.1,
+   "2018": 86.3,
+   "2019": 91.6,
+   "2020": 79.7
+  },
+  "Chennai": {
+   "2015": 148.3,
+   "2016": 138.6,
+   "2017": 104.5,
+   "2018": 105.5,
+   "2019": 102.9,
+   "2020": 80.3
+  },
+  "Delhi": {
+   "2015": 297.0,
+   "2016": 301.4,
+   "2017": 256.7,
+   "2018": 249.2,
+   "2019": 232.1,
+   "2020": 181.7
+  },
+  "Mumbai": {
+   "2015": null,
+   "2016": null,
+   "2017": null,
+   "2018": 102.6,
+   "2019": 108.0,
+   "2020": 103.6
+  }
+ },
+ "city_ranking": [
+  {
+   "City": "Delhi",
+   "mean": 259.5,
+   "median": 257.0,
+   "max": 716.0
+  },
+  {
+   "City": "Chennai",
+   "mean": 114.5,
+   "median": 100.0,
+   "max": 449.0
+  },
+  {
+   "City": "Mumbai",
+   "mean": 105.4,
+   "median": 91.0,
+   "max": 307.0
+  },
+  {
+   "City": "Bengaluru",
+   "mean": 94.3,
+   "median": 86.0,
+   "max": 352.0
+  }
+ ],
+ "pct_days_poor_or_worse": {
+  "Bengaluru": 2.1,
+  "Chennai": 6.7,
+  "Delhi": 65.1,
+  "Mumbai": 4.6
+ },
+ "dominant_pollutant_share": {
+  "Bengaluru": {
+   "CO": 17.7,
+   "NH3": 0.0,
+   "NO2": 0.9,
+   "O3": 2.3,
+   "PM10": 64.8,
+   "PM2.5": 14.4
+  },
+  "Chennai": {
+   "CO": 14.5,
+   "NH3": 0.6,
+   "NO2": 0.2,
+   "O3": 5.1,
+   "PM10": 4.9,
+   "PM2.5": 74.6
+  },
+  "Delhi": {
+   "CO": 3.5,
+   "NH3": 0.0,
+   "NO2": 1.1,
+   "O3": 0.4,
+   "PM10": 39.5,
+   "PM2.5": 55.6
+  },
+  "Mumbai": {
+   "CO": 18.5,
+   "NH3": 0.0,
+   "NO2": 0.1,
+   "O3": 0.9,
+   "PM10": 69.3,
+   "PM2.5": 11.1
+  }
+ },
+ "city_coords": {
+  "Delhi": [
+   28.6139,
+   77.209
+  ],
+  "Bengaluru": [
+   12.9716,
+   77.5946
+  ],
+  "Mumbai": [
+   19.076,
+   72.8777
+  ],
+  "Chennai": [
+   13.0827,
+   80.2707
+  ]
+ }
+}
