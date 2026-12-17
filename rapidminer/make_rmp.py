@@ -11,8 +11,9 @@ ops, conns = [], []
 def op(cls, name, x, y, params=(), lists=(), inner=None, extra_attrs=""):
     p = "".join(f'\n        <parameter key="{k}" value="{escape(str(v), {chr(34): "&quot;"})}"/>' for k, v in params)
     for key, entries in lists:
-        p += f'\n        <list key="{key}">' + "".join(
-            f'\n          <parameter key="{escape(k)}" value="{escape(v, {chr(34): "&quot;"})}"/>' for k, v in entries) + "\n        </list>"
+        tag = "enumeration" if key == "partitions" else "list"
+        p += f'\n        <{tag} key="{key}">' + "".join(
+            f'\n          <parameter key="{escape(k)}" value="{escape(v, {chr(34): "&quot;"})}"/>' for k, v in entries) + f"\n        </{tag}>"
     body = p + (inner or "")
     ops.append(f'''
       <operator activated="true" class="{cls}" compatibility="{V}" expanded="true" height="82" name="{name}" width="90" x="{x}" y="{y}"{extra_attrs}>{body}
@@ -20,7 +21,10 @@ def op(cls, name, x, y, params=(), lists=(), inner=None, extra_attrs=""):
 
 
 def c(a, ap, b, bp):
-    conns.append(f'\n      <connect from_op="{a}" from_port="{ap}" to_op="{b}" to_port="{bp}"/>')
+    if b == "Process":  # inner sink of the process: RapidMiner writes these without to_op
+        conns.append(f'\n      <connect from_op="{a}" from_port="{ap}" to_port="{bp}"/>')
+    else:
+        conns.append(f'\n      <connect from_op="{a}" from_port="{ap}" to_op="{b}" to_port="{bp}"/>')
 
 
 def main():

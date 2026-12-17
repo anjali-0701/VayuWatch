@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-17 00:15:47",
+ "run_at": "2026-12-17 12:56:06",
  "results": [
   {
    "id": "TC01",
@@ -175,62 +175,6 @@
    "input": "frontend/index.html",
    "expected": "Self-contained (data embedded, no external script src)",
    "actual": "640 KB",
-   "status": "Pass"
-  },
-  {
-   "id": "UI01",
-   "feature": "Navigation",
-   "input": "open all 8 views",
-   "expected": "every view renders, 0 JS errors",
-   "actual": "0 errors",
-   "status": "Pass"
-  },
-  {
-   "id": "UI02",
-   "feature": "High-DPI canvas",
-   "input": "devicePixelRatio = 2",
-   "expected": "globe canvas height = 600 x 2 = 1200 px, stable",
-   "actual": "1200",
-   "status": "Pass"
-  },
-  {
-   "id": "UI03",
-   "feature": "Policy simulator",
-   "input": "Delhi Winter, fine PM -40%",
-   "expected": "simulated AQI falls",
-   "actual": "337.8 -> 236.4",
-   "status": "Pass"
-  },
-  {
-   "id": "UI04",
-   "feature": "Simulator max rule",
-   "input": "Delhi Winter, SO2 -50% only",
-   "expected": "AQI unchanged (SO2 not dominant)",
-   "actual": "337.8 -> 337.8",
-   "status": "Pass"
-  },
-  {
-   "id": "UI05",
-   "feature": "City selector",
-   "input": "select Mumbai",
-   "expected": "Command Center switches to Mumbai",
-   "actual": "Mumbai: Command Center",
-   "status": "Pass"
-  },
-  {
-   "id": "UI06",
-   "feature": "Historical replay",
-   "input": "slider to index 500",
-   "expected": "date label updates to a 2016 date",
-   "actual": "2016-05-15",
-   "status": "Pass"
-  },
-  {
-   "id": "UI07",
-   "feature": "Mobile layout",
-   "input": "390 px wide viewport",
-   "expected": "no horizontal overflow, 0 errors",
-   "actual": "scrollWidth 390, 0 errors",
    "status": "Pass"
   }
  ]

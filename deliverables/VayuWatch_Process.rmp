@@ -67,10 +67,10 @@
         <parameter key="sampling_type" value="shuffled sampling"/>
         <parameter key="use_local_random_seed" value="true"/>
         <parameter key="local_random_seed" value="42"/>
-        <list key="partitions">
+        <enumeration key="partitions">
           <parameter key="ratio" value="0.8"/>
           <parameter key="ratio" value="0.2"/>
-        </list>
+        </enumeration>
       </operator>
       <operator activated="true" class="replace_missing_values" compatibility="10.1.000" expanded="true" height="82" name="11 Impute (train stats only)" width="90" x="179" y="289">
         <parameter key="attribute_filter_type" value="all"/>
@@ -153,22 +153,22 @@
       <connect from_op="13a Linear Regression" from_port="model" to_op="14a Apply Linear Regression" to_port="model"/>
       <connect from_op="12b Copy Test" from_port="output 1" to_op="14a Apply Linear Regression" to_port="unlabelled data"/>
       <connect from_op="14a Apply Linear Regression" from_port="labelled data" to_op="15a Performance Linear Regression" to_port="labelled data"/>
-      <connect from_op="15a Performance Linear Regression" from_port="performance" to_op="Process" to_port="result 1"/>
+      <connect from_op="15a Performance Linear Regression" from_port="performance" to_port="result 1"/>
       <connect from_op="12a Copy Train" from_port="output 2" to_op="13b Decision Tree" to_port="training set"/>
       <connect from_op="13b Decision Tree" from_port="model" to_op="14b Apply Decision Tree" to_port="model"/>
       <connect from_op="12b Copy Test" from_port="output 2" to_op="14b Apply Decision Tree" to_port="unlabelled data"/>
       <connect from_op="14b Apply Decision Tree" from_port="labelled data" to_op="15b Performance Decision Tree" to_port="labelled data"/>
-      <connect from_op="15b Performance Decision Tree" from_port="performance" to_op="Process" to_port="result 2"/>
+      <connect from_op="15b Performance Decision Tree" from_port="performance" to_port="result 2"/>
       <connect from_op="12a Copy Train" from_port="output 3" to_op="13c Random Forest" to_port="training set"/>
       <connect from_op="13c Random Forest" from_port="model" to_op="14c Apply Random Forest" to_port="model"/>
       <connect from_op="12b Copy Test" from_port="output 3" to_op="14c Apply Random Forest" to_port="unlabelled data"/>
       <connect from_op="14c Apply Random Forest" from_port="labelled data" to_op="15c Performance Random Forest" to_port="labelled data"/>
-      <connect from_op="15c Performance Random Forest" from_port="performance" to_op="Process" to_port="result 3"/>
+      <connect from_op="15c Performance Random Forest" from_port="performance" to_port="result 3"/>
       <connect from_op="12a Copy Train" from_port="output 4" to_op="13d Gradient Boosted Trees" to_port="training set"/>
       <connect from_op="13d Gradient Boosted Trees" from_port="model" to_op="14d Apply Gradient Boosted Trees" to_port="model"/>
       <connect from_op="12b Copy Test" from_port="output 4" to_op="14d Apply Gradient Boosted Trees" to_port="unlabelled data"/>
       <connect from_op="14d Apply Gradient Boosted Trees" from_port="labelled data" to_op="15d Performance Gradient Boosted Trees" to_port="labelled data"/>
-      <connect from_op="15d Performance Gradient Boosted Trees" from_port="performance" to_op="Process" to_port="result 4"/>
+      <connect from_op="15d Performance Gradient Boosted Trees" from_port="performance" to_port="result 4"/>
       <connect from_op="01 Read city_day.csv" from_port="output" to_op="02 Filter 4 Cities" to_port="example set input"/>
       <connect from_op="02 Filter 4 Cities" from_port="example set output" to_op="03 Keep Rows With AQI" to_port="example set input"/>
       <connect from_op="03 Keep Rows With AQI" from_port="example set output" to_op="04 Remove Duplicates" to_port="example set input"/>

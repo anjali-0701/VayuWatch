@@ -75,7 +75,9 @@ rmp = [f for f in os.listdir(os.path.join(ROOT, "deliverables")) if f.endswith("
 def rmp_check():
     p = ET.parse(os.path.join(ROOT, "deliverables", rmp)).getroot().find("operator/process")
     names = {o.get("name") for o in p.findall("operator")} | {"Process"}
-    bad = [c.get("from_op") for c in p.findall("connect") if c.get("from_op") not in names or c.get("to_op") not in names]
+    bad = [c.get("from_op") for c in p.findall("connect") if c.get("from_op") not in names or (c.get("to_op") is not None and c.get("to_op") not in names)]
+    bad += [c.get("from_op") for c in p.findall("connect") if c.get("to_op") is None and not c.get("to_port", "").startswith("result")]
+    if p.find("operator[@name='10 Split 80-20']/enumeration[@key='partitions']") is None: bad.append("partitions not an enumeration")
     cls = {o.get("class") for o in p.findall("operator")}
     need = {"read_csv", "filter_examples", "generate_attributes", "select_attributes", "set_role", "split_data", "replace_missing_values", "performance_regression"}
     return (f"{len(names) - 1} operators, {len(p.findall('connect'))} connections, broken={bad}", not bad and need <= cls)
