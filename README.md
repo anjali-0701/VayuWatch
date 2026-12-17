@@ -171,7 +171,7 @@ A fixed random seed (42) is used throughout, so every run reproduces the same me
 **VS Code users:** open the folder and press **Ctrl+Shift+B** to run the whole build. Tasks, debug configurations and recommended extensions are in `.vscode/`.
 
 **Altair AI Studio:**
-1. Go to **File → Import Process** and choose `deliverables/ACube_Process.rmp`.
+1. Go to **File → Import Process** and choose `deliverables/VayuWatch_Process.rmp`.
 2. Point the *Read CSV* operator at `city_day.csv`.
 3. Click **Run**. You get performance results for all four models.
 
