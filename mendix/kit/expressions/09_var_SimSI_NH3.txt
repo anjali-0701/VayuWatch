@@ -1,0 +1,14 @@
+if $AdjNH3 = empty then -1
+else if $AdjNH3 < 0 then -1
+else if $AdjNH3 <= 200 then 0 + ($AdjNH3 - 0) * 50 div 200
+else if $AdjNH3 < 201 then 50 + ($AdjNH3 - 200) * 1 div 1
+else if $AdjNH3 <= 400 then 51 + ($AdjNH3 - 201) * 49 div 199
+else if $AdjNH3 < 401 then 100 + ($AdjNH3 - 400) * 1 div 1
+else if $AdjNH3 <= 800 then 101 + ($AdjNH3 - 401) * 99 div 399
+else if $AdjNH3 < 801 then 200 + ($AdjNH3 - 800) * 1 div 1
+else if $AdjNH3 <= 1200 then 201 + ($AdjNH3 - 801) * 99 div 399
+else if $AdjNH3 < 1201 then 300 + ($AdjNH3 - 1200) * 1 div 1
+else if $AdjNH3 <= 1800 then 301 + ($AdjNH3 - 1201) * 99 div 599
+else if $AdjNH3 < 1801 then 400 + ($AdjNH3 - 1800) * 1 div 1
+else if $AdjNH3 <= 2400 then 401 + ($AdjNH3 - 1801) * 99 div 599
+else 500

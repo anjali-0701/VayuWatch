@@ -1,0 +1,3 @@
+if $AQICheck/PM10 = empty then empty
+else if $AQICheck/PM25 = empty then $AQICheck/PM10 * (1 - $AQICheck/CutDust div 100)
+else $AQICheck/PM25 * (1 - $AQICheck/CutFine div 100) + (if $AQICheck/PM10 > $AQICheck/PM25 then $AQICheck/PM10 - $AQICheck/PM25 else 0) * (1 - $AQICheck/CutDust div 100)

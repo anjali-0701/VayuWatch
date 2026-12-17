@@ -1,0 +1,14 @@
+if $AQICheck/NO2 = empty then -1
+else if $AQICheck/NO2 < 0 then -1
+else if $AQICheck/NO2 <= 40 then 0 + ($AQICheck/NO2 - 0) * 50 div 40
+else if $AQICheck/NO2 < 41 then 50 + ($AQICheck/NO2 - 40) * 1 div 1
+else if $AQICheck/NO2 <= 80 then 51 + ($AQICheck/NO2 - 41) * 49 div 39
+else if $AQICheck/NO2 < 81 then 100 + ($AQICheck/NO2 - 80) * 1 div 1
+else if $AQICheck/NO2 <= 180 then 101 + ($AQICheck/NO2 - 81) * 99 div 99
+else if $AQICheck/NO2 < 181 then 200 + ($AQICheck/NO2 - 180) * 1 div 1
+else if $AQICheck/NO2 <= 280 then 201 + ($AQICheck/NO2 - 181) * 99 div 99
+else if $AQICheck/NO2 < 281 then 300 + ($AQICheck/NO2 - 280) * 1 div 1
+else if $AQICheck/NO2 <= 400 then 301 + ($AQICheck/NO2 - 281) * 99 div 119
+else if $AQICheck/NO2 < 401 then 400 + ($AQICheck/NO2 - 400) * 1 div 1
+else if $AQICheck/NO2 <= 520 then 401 + ($AQICheck/NO2 - 401) * 99 div 119
+else 500

@@ -1,0 +1,7 @@
+'vw-pill ' + (if $currentObject/AQI < 0 then 'cat-none'
+else if $currentObject/AQI <= 50 then 'cat-good'
+else if $currentObject/AQI <= 100 then 'cat-sat'
+else if $currentObject/AQI <= 200 then 'cat-mod'
+else if $currentObject/AQI <= 300 then 'cat-poor'
+else if $currentObject/AQI <= 400 then 'cat-vp'
+else 'cat-sev')

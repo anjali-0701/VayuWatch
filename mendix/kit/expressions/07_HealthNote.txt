@@ -1,0 +1,7 @@
+if $AQICheck/AQI < 0 then ''
+else if $AQICheck/AQI <= 50 then 'Minimal impact.'
+else if $AQICheck/AQI <= 100 then 'Minor breathing discomfort for sensitive people.'
+else if $AQICheck/AQI <= 200 then 'Breathing discomfort for people with lung or heart disease, children and older adults.'
+else if $AQICheck/AQI <= 300 then 'Breathing discomfort for most people on prolonged exposure.'
+else if $AQICheck/AQI <= 400 then 'Respiratory illness on prolonged exposure.'
+else 'Affects healthy people; serious impact on people with existing disease.'

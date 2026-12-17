@@ -1,0 +1,2 @@
+if $AQICheck/CO = empty then empty
+else $AQICheck/CO * (1 - $AQICheck/CutTraffic div 100)

@@ -1,0 +1,2 @@
+if $AQICheck/AQI < 0 or $AQICheck/SimAQI < 0 then 0
+else $AQICheck/SimAQI - $AQICheck/AQI

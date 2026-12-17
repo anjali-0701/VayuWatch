@@ -1,0 +1,7 @@
+if $AQICheck/AQI < 0 then 'Insufficient data'
+else if $AQICheck/AQI <= 50 then 'Good'
+else if $AQICheck/AQI <= 100 then 'Satisfactory'
+else if $AQICheck/AQI <= 200 then 'Moderate'
+else if $AQICheck/AQI <= 300 then 'Poor'
+else if $AQICheck/AQI <= 400 then 'Very Poor'
+else 'Severe'

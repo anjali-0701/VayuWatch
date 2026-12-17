@@ -1,0 +1,310 @@
+/* =====================================================================
+   VayuWatch 360 Lite - Mendix theme (paste into theme/web/main.scss)
+   Calm sky + teal palette, glass cards, CSS 3D effects. No JavaScript.
+   Classes are set in Studio Pro: Properties > Appearance > Class / Dynamic classes
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root{
+  --vw-ink:#1f3a4d; --vw-ink2:#5b7486; --vw-teal:#2a9d8f; --vw-teal-d:#1f7a70; --vw-sky:#dff1f3; --vw-mist:#f4fafa;
+  --vw-glass:rgba(255,255,255,.66); --vw-line:rgba(31,58,77,.10); --vw-shadow:0 18px 40px -18px rgba(31,58,77,.35);
+  --good:#3fae6b; --sat:#8cc152; --mod:#e9b949; --poor:#ef8d3c; --vp:#e05555; --sev:#a83232; --none:#b8c7cf;
+}
+body, .mx-page, .btn, .form-control { font-family:"Manrope","Open Sans",system-ui,sans-serif; }
+body{ color:var(--vw-ink); background:linear-gradient(160deg,#e3f3f2 0%,#f1f8fb 45%,#eaf1fb 100%); background-attachment:fixed; }
+
+/* ---------- page shell (class: vw-page on the page's outer container) ---------- */
+.vw-page{ position:relative; min-height:100vh; padding:28px clamp(16px,4vw,56px) 56px; overflow:hidden; }
+.vw-page::before,.vw-page::after{ content:""; position:absolute; z-index:0; border-radius:50%; filter:blur(40px); opacity:.55; pointer-events:none;
+  animation:vw-drift 26s ease-in-out infinite alternate; }
+.vw-page::before{ width:520px; height:520px; left:-160px; top:-140px; background:radial-gradient(circle,#bfe8e1,transparent 70%); }
+.vw-page::after{ width:600px; height:600px; right:-200px; top:30%; background:radial-gradient(circle,#cfe0f7,transparent 70%); animation-duration:32s; }
+.vw-page > *{ position:relative; z-index:1; }
+@keyframes vw-drift{ to{ transform:translate(60px,40px) scale(1.08); } }
+
+/* ---------- typography ---------- */
+.vw-eyebrow{ color:var(--vw-teal-d); font-weight:700; font-size:13px; letter-spacing:.04em; }
+.vw-title{ font-size:clamp(34px,5vw,54px); font-weight:800; line-height:1.05; color:var(--vw-ink); margin:6px 0 10px; }
+.vw-title .vw-accent, .vw-accent{ color:var(--vw-teal); }
+.vw-lead{ font-size:17px; line-height:1.6; color:var(--vw-ink2); max-width:560px; }
+.vw-h2{ font-size:20px; font-weight:700; color:var(--vw-ink); margin:0 0 12px; }
+.vw-muted{ color:var(--vw-ink2); font-size:13.5px; }
+
+/* ---------- glass card with 3D tilt (class: vw-card; add vw-tilt for hover tilt) ---------- */
+.vw-card{ background:var(--vw-glass); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid rgba(255,255,255,.75); border-radius:22px; padding:22px; box-shadow:var(--vw-shadow);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; transform-style:preserve-3d; margin-bottom:20px; }
+.vw-tilt:hover{ transform:perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(-6px); box-shadow:0 30px 60px -22px rgba(31,58,77,.45); }
+.vw-card > *{ transform:translateZ(18px); }
+.vw-stat{ text-align:left; }
+.vw-stat .vw-stat-num{ font-size:34px; font-weight:800; color:var(--vw-teal-d); line-height:1; }
+.vw-stat .vw-stat-lab{ color:var(--vw-ink2); font-size:14px; margin-top:6px; }
+
+/* ---------- 3D air orb (containers: vw-orb-wrap > vw-orb + vw-ring3d r1/r2/r3 + vw-dot d1/d2/d3) ---------- */
+.vw-orb-wrap{ position:relative; width:min(360px,80vw); aspect-ratio:1; margin:10px auto; perspective:900px; transform-style:preserve-3d; }
+.vw-orb{ position:absolute; inset:18%; border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ffffff 0%,#c9f0ea 18%,#6fcabd 48%,#2a9d8f 72%,#1b5e63 100%);
+  box-shadow:inset -22px -26px 50px rgba(10,50,60,.35), inset 14px 12px 30px rgba(255,255,255,.6), 0 40px 70px -25px rgba(31,90,100,.55);
+  animation:vw-float 7s ease-in-out infinite; }
+.vw-orb::after{ content:""; position:absolute; inset:0; border-radius:50%;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.0) 0 18px,rgba(255,255,255,.18) 18px 22px); mix-blend-mode:soft-light; animation:vw-wind 9s linear infinite; }
+.vw-ring3d{ position:absolute; inset:6%; border-radius:50%; border:2px solid rgba(42,157,143,.45); transform-style:preserve-3d; }
+.vw-ring3d.r1{ animation:vw-spin1 14s linear infinite; }
+.vw-ring3d.r2{ inset:0; border-color:rgba(110,160,220,.35); animation:vw-spin2 20s linear infinite; }
+.vw-ring3d.r3{ inset:12%; border-style:dashed; border-color:rgba(31,58,77,.25); animation:vw-spin3 26s linear infinite; }
+.vw-dot{ position:absolute; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(42,157,143,.25),0 0 18px rgba(42,157,143,.8); }
+.vw-dot.d1{ top:-6px; left:50%; } .vw-dot.d2{ bottom:10%; right:4%; background:#e9b949; } .vw-dot.d3{ top:30%; left:-4px; background:#8cc152; }
+@keyframes vw-float{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+@keyframes vw-wind{ to{ background-position:220px 0 } }
+@keyframes vw-spin1{ from{ transform:rotateX(72deg) rotateZ(0) } to{ transform:rotateX(72deg) rotateZ(360deg) } }
+@keyframes vw-spin2{ from{ transform:rotateY(70deg) rotateZ(0) } to{ transform:rotateY(70deg) rotateZ(-360deg) } }
+@keyframes vw-spin3{ from{ transform:rotateX(60deg) rotateY(25deg) rotateZ(0) } to{ transform:rotateX(60deg) rotateY(25deg) rotateZ(360deg) } }
+
+/* ---------- AQI ring (dynamic class from 20_class_AQIRing.txt: "vw-ring pNN cat-xxx") ---------- */
+.vw-ring{ --p:0; --c:var(--none); width:210px; aspect-ratio:1; border-radius:50%; margin:6px auto 14px; display:flex !important;
+  align-items:center; justify-content:center; flex-direction:column; position:relative;
+  background:conic-gradient(var(--c) calc(var(--p) * 1%), rgba(31,58,77,.08) 0); transition:background .8s;
+  box-shadow:0 22px 40px -20px rgba(31,58,77,.45); animation:vw-pop .7s cubic-bezier(.2,.9,.3,1.3); }
+.vw-ring::before{ content:""; position:absolute; inset:16px; border-radius:50%; background:linear-gradient(160deg,#ffffff,#eef7f6);
+  box-shadow:inset 0 6px 16px rgba(31,58,77,.12); }
+.vw-ring > *{ position:relative; z-index:1; text-align:center; }
+.vw-ring .vw-ring-num{ font-size:46px; font-weight:800; line-height:1; color:var(--vw-ink); }
+.vw-ring .vw-ring-lab{ font-size:13px; color:var(--vw-ink2); font-weight:600; }
+@keyframes vw-pop{ from{ transform:scale(.85) rotate(-20deg); opacity:0 } to{ transform:none; opacity:1 } }
+.cat-good{ --c:var(--good) } .cat-sat{ --c:var(--sat) } .cat-mod{ --c:var(--mod) } .cat-poor{ --c:var(--poor) } .cat-vp{ --c:var(--vp) } .cat-sev{ --c:var(--sev) } .cat-none{ --c:var(--none) }
+
+/* ---------- category pill (dynamic class from 23_class_CategoryPill.txt) ---------- */
+.vw-pill{ display:inline-block; padding:6px 16px; border-radius:999px; font-weight:700; font-size:14px; color:#fff; background:var(--c); box-shadow:0 8px 18px -8px var(--c); }
+.vw-pill.cat-sat,.vw-pill.cat-mod{ color:#2b2b2b; }
+
+/* ---------- sub-index bars (row: vw-bar-row > [label text] + vw-bar-track > vw-bar-fill (dynamic) ) ---------- */
+.vw-bar-row{ display:grid !important; grid-template-columns:70px minmax(0,1fr) 54px; gap:10px; align-items:center; margin:7px 0; font-weight:600; font-size:14px; }
+.vw-bar-track{ height:12px; border-radius:8px; background:rgba(31,58,77,.08); overflow:hidden; }
+.vw-bar-fill{ height:100%; border-radius:8px; background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c)); animation:vw-grow 1s cubic-bezier(.2,.8,.2,1); transform-origin:left; }
+@keyframes vw-grow{ from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
+
+/* ---------- advice box ---------- */
+.vw-advice{ background:linear-gradient(135deg,rgba(42,157,143,.12),rgba(110,160,220,.10)); border-radius:16px; padding:14px 16px; border:1px solid rgba(42,157,143,.25); }
+.vw-advice .vw-advice-head{ font-weight:700; color:var(--vw-teal-d); margin-bottom:4px; }
+
+/* ---------- Atlas form + buttons, calm style ---------- */
+.vw-page .form-control{ border-radius:12px; border:1px solid var(--vw-line); background:rgba(255,255,255,.85); height:44px; font-size:16px; transition:box-shadow .2s,border-color .2s; }
+.vw-page .form-control:focus{ border-color:var(--vw-teal); box-shadow:0 0 0 4px rgba(42,157,143,.15); }
+.vw-page .control-label, .vw-page label{ color:var(--vw-ink2); font-weight:600; font-size:13.5px; }
+.vw-page .btn{ border-radius:12px; min-height:44px; padding:10px 18px; font-weight:700; transition:transform .2s, box-shadow .2s; }
+.vw-page .btn-primary{ background:linear-gradient(135deg,var(--vw-teal),#3bb3a3); border:0; box-shadow:0 12px 24px -12px rgba(42,157,143,.8); }
+.vw-page .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 18px 30px -14px rgba(42,157,143,.9); }
+.vw-page .btn-default{ background:rgba(255,255,255,.8); border:1px solid var(--vw-line); color:var(--vw-ink); }
+.vw-chip.btn{ border-radius:999px; min-height:36px; padding:6px 14px; font-size:13px; }
+
+/* ---------- history grid ---------- */
+.vw-page table, .vw-page .table{ background:transparent; }
+.vw-page .table > thead > tr > th, .vw-page .th{ color:var(--vw-ink2); font-weight:700; border-bottom:1px solid var(--vw-line); }
+.vw-page .table > tbody > tr:hover{ background:rgba(42,157,143,.06); }
+
+/* ---------- motion safety ---------- */
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } .vw-tilt:hover{ transform:none; } }
+
+/* ---- generated: ring fill (0-100%) and bar widths, in 2% steps of 0-500 AQI ---- */
+.vw-ring.p0{--p:0}
+.vw-ring.p1{--p:1}
+.vw-ring.p2{--p:2}
+.vw-ring.p3{--p:3}
+.vw-ring.p4{--p:4}
+.vw-ring.p5{--p:5}
+.vw-ring.p6{--p:6}
+.vw-ring.p7{--p:7}
+.vw-ring.p8{--p:8}
+.vw-ring.p9{--p:9}
+.vw-ring.p10{--p:10}
+.vw-ring.p11{--p:11}
+.vw-ring.p12{--p:12}
+.vw-ring.p13{--p:13}
+.vw-ring.p14{--p:14}
+.vw-ring.p15{--p:15}
+.vw-ring.p16{--p:16}
+.vw-ring.p17{--p:17}
+.vw-ring.p18{--p:18}
+.vw-ring.p19{--p:19}
+.vw-ring.p20{--p:20}
+.vw-ring.p21{--p:21}
+.vw-ring.p22{--p:22}
+.vw-ring.p23{--p:23}
+.vw-ring.p24{--p:24}
+.vw-ring.p25{--p:25}
+.vw-ring.p26{--p:26}
+.vw-ring.p27{--p:27}
+.vw-ring.p28{--p:28}
+.vw-ring.p29{--p:29}
+.vw-ring.p30{--p:30}
+.vw-ring.p31{--p:31}
+.vw-ring.p32{--p:32}
+.vw-ring.p33{--p:33}
+.vw-ring.p34{--p:34}
+.vw-ring.p35{--p:35}
+.vw-ring.p36{--p:36}
+.vw-ring.p37{--p:37}
+.vw-ring.p38{--p:38}
+.vw-ring.p39{--p:39}
+.vw-ring.p40{--p:40}
+.vw-ring.p41{--p:41}
+.vw-ring.p42{--p:42}
+.vw-ring.p43{--p:43}
+.vw-ring.p44{--p:44}
+.vw-ring.p45{--p:45}
+.vw-ring.p46{--p:46}
+.vw-ring.p47{--p:47}
+.vw-ring.p48{--p:48}
+.vw-ring.p49{--p:49}
+.vw-ring.p50{--p:50}
+.vw-ring.p51{--p:51}
+.vw-ring.p52{--p:52}
+.vw-ring.p53{--p:53}
+.vw-ring.p54{--p:54}
+.vw-ring.p55{--p:55}
+.vw-ring.p56{--p:56}
+.vw-ring.p57{--p:57}
+.vw-ring.p58{--p:58}
+.vw-ring.p59{--p:59}
+.vw-ring.p60{--p:60}
+.vw-ring.p61{--p:61}
+.vw-ring.p62{--p:62}
+.vw-ring.p63{--p:63}
+.vw-ring.p64{--p:64}
+.vw-ring.p65{--p:65}
+.vw-ring.p66{--p:66}
+.vw-ring.p67{--p:67}
+.vw-ring.p68{--p:68}
+.vw-ring.p69{--p:69}
+.vw-ring.p70{--p:70}
+.vw-ring.p71{--p:71}
+.vw-ring.p72{--p:72}
+.vw-ring.p73{--p:73}
+.vw-ring.p74{--p:74}
+.vw-ring.p75{--p:75}
+.vw-ring.p76{--p:76}
+.vw-ring.p77{--p:77}
+.vw-ring.p78{--p:78}
+.vw-ring.p79{--p:79}
+.vw-ring.p80{--p:80}
+.vw-ring.p81{--p:81}
+.vw-ring.p82{--p:82}
+.vw-ring.p83{--p:83}
+.vw-ring.p84{--p:84}
+.vw-ring.p85{--p:85}
+.vw-ring.p86{--p:86}
+.vw-ring.p87{--p:87}
+.vw-ring.p88{--p:88}
+.vw-ring.p89{--p:89}
+.vw-ring.p90{--p:90}
+.vw-ring.p91{--p:91}
+.vw-ring.p92{--p:92}
+.vw-ring.p93{--p:93}
+.vw-ring.p94{--p:94}
+.vw-ring.p95{--p:95}
+.vw-ring.p96{--p:96}
+.vw-ring.p97{--p:97}
+.vw-ring.p98{--p:98}
+.vw-ring.p99{--p:99}
+.vw-ring.p100{--p:100}
+.vw-bar-fill.w0{width:0%}
+.vw-bar-fill.w1{width:1%}
+.vw-bar-fill.w2{width:2%}
+.vw-bar-fill.w3{width:3%}
+.vw-bar-fill.w4{width:4%}
+.vw-bar-fill.w5{width:5%}
+.vw-bar-fill.w6{width:6%}
+.vw-bar-fill.w7{width:7%}
+.vw-bar-fill.w8{width:8%}
+.vw-bar-fill.w9{width:9%}
+.vw-bar-fill.w10{width:10%}
+.vw-bar-fill.w11{width:11%}
+.vw-bar-fill.w12{width:12%}
+.vw-bar-fill.w13{width:13%}
+.vw-bar-fill.w14{width:14%}
+.vw-bar-fill.w15{width:15%}
+.vw-bar-fill.w16{width:16%}
+.vw-bar-fill.w17{width:17%}
+.vw-bar-fill.w18{width:18%}
+.vw-bar-fill.w19{width:19%}
+.vw-bar-fill.w20{width:20%}
+.vw-bar-fill.w21{width:21%}
+.vw-bar-fill.w22{width:22%}
+.vw-bar-fill.w23{width:23%}
+.vw-bar-fill.w24{width:24%}
+.vw-bar-fill.w25{width:25%}
+.vw-bar-fill.w26{width:26%}
+.vw-bar-fill.w27{width:27%}
+.vw-bar-fill.w28{width:28%}
+.vw-bar-fill.w29{width:29%}
+.vw-bar-fill.w30{width:30%}
+.vw-bar-fill.w31{width:31%}
+.vw-bar-fill.w32{width:32%}
+.vw-bar-fill.w33{width:33%}
+.vw-bar-fill.w34{width:34%}
+.vw-bar-fill.w35{width:35%}
+.vw-bar-fill.w36{width:36%}
+.vw-bar-fill.w37{width:37%}
+.vw-bar-fill.w38{width:38%}
+.vw-bar-fill.w39{width:39%}
+.vw-bar-fill.w40{width:40%}
+.vw-bar-fill.w41{width:41%}
+.vw-bar-fill.w42{width:42%}
+.vw-bar-fill.w43{width:43%}
+.vw-bar-fill.w44{width:44%}
+.vw-bar-fill.w45{width:45%}
+.vw-bar-fill.w46{width:46%}
+.vw-bar-fill.w47{width:47%}
+.vw-bar-fill.w48{width:48%}
+.vw-bar-fill.w49{width:49%}
+.vw-bar-fill.w50{width:50%}
+.vw-bar-fill.w51{width:51%}
+.vw-bar-fill.w52{width:52%}
+.vw-bar-fill.w53{width:53%}
+.vw-bar-fill.w54{width:54%}
+.vw-bar-fill.w55{width:55%}
+.vw-bar-fill.w56{width:56%}
+.vw-bar-fill.w57{width:57%}
+.vw-bar-fill.w58{width:58%}
+.vw-bar-fill.w59{width:59%}
+.vw-bar-fill.w60{width:60%}
+.vw-bar-fill.w61{width:61%}
+.vw-bar-fill.w62{width:62%}
+.vw-bar-fill.w63{width:63%}
+.vw-bar-fill.w64{width:64%}
+.vw-bar-fill.w65{width:65%}
+.vw-bar-fill.w66{width:66%}
+.vw-bar-fill.w67{width:67%}
+.vw-bar-fill.w68{width:68%}
+.vw-bar-fill.w69{width:69%}
+.vw-bar-fill.w70{width:70%}
+.vw-bar-fill.w71{width:71%}
+.vw-bar-fill.w72{width:72%}
+.vw-bar-fill.w73{width:73%}
+.vw-bar-fill.w74{width:74%}
+.vw-bar-fill.w75{width:75%}
+.vw-bar-fill.w76{width:76%}
+.vw-bar-fill.w77{width:77%}
+.vw-bar-fill.w78{width:78%}
+.vw-bar-fill.w79{width:79%}
+.vw-bar-fill.w80{width:80%}
+.vw-bar-fill.w81{width:81%}
+.vw-bar-fill.w82{width:82%}
+.vw-bar-fill.w83{width:83%}
+.vw-bar-fill.w84{width:84%}
+.vw-bar-fill.w85{width:85%}
+.vw-bar-fill.w86{width:86%}
+.vw-bar-fill.w87{width:87%}
+.vw-bar-fill.w88{width:88%}
+.vw-bar-fill.w89{width:89%}
+.vw-bar-fill.w90{width:90%}
+.vw-bar-fill.w91{width:91%}
+.vw-bar-fill.w92{width:92%}
+.vw-bar-fill.w93{width:93%}
+.vw-bar-fill.w94{width:94%}
+.vw-bar-fill.w95{width:95%}
+.vw-bar-fill.w96{width:96%}
+.vw-bar-fill.w97{width:97%}
+.vw-bar-fill.w98{width:98%}
+.vw-bar-fill.w99{width:99%}
+.vw-bar-fill.w100{width:100%}

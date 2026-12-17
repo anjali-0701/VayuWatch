@@ -1,0 +1,8 @@
+'vw-ring p' + toString(round((if $currentObject/SimAQI < 0 then 0 else if $currentObject/SimAQI > 500 then 500 else $currentObject/SimAQI) div 5)) + ' ' +
+(if $currentObject/SimAQI < 0 then 'cat-none'
+else if $currentObject/SimAQI <= 50 then 'cat-good'
+else if $currentObject/SimAQI <= 100 then 'cat-sat'
+else if $currentObject/SimAQI <= 200 then 'cat-mod'
+else if $currentObject/SimAQI <= 300 then 'cat-poor'
+else if $currentObject/SimAQI <= 400 then 'cat-vp'
+else 'cat-sev')

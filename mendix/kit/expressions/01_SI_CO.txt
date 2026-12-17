@@ -1,0 +1,14 @@
+if $AQICheck/CO = empty then -1
+else if $AQICheck/CO < 0 then -1
+else if $AQICheck/CO <= 1 then 0 + ($AQICheck/CO - 0) * 50 div 1
+else if $AQICheck/CO < 1.1 then 50 + ($AQICheck/CO - 1) * 1 div 0.1
+else if $AQICheck/CO <= 2 then 51 + ($AQICheck/CO - 1.1) * 49 div 0.9
+else if $AQICheck/CO < 2.1 then 100 + ($AQICheck/CO - 2) * 1 div 0.1
+else if $AQICheck/CO <= 10 then 101 + ($AQICheck/CO - 2.1) * 99 div 7.9
+else if $AQICheck/CO < 10.1 then 200 + ($AQICheck/CO - 10) * 1 div 0.1
+else if $AQICheck/CO <= 17 then 201 + ($AQICheck/CO - 10.1) * 99 div 6.9
+else if $AQICheck/CO < 17.1 then 300 + ($AQICheck/CO - 17) * 1 div 0.1
+else if $AQICheck/CO <= 34 then 301 + ($AQICheck/CO - 17.1) * 99 div 16.9
+else if $AQICheck/CO < 34.1 then 400 + ($AQICheck/CO - 34) * 1 div 0.1
+else if $AQICheck/CO <= 50 then 401 + ($AQICheck/CO - 34.1) * 99 div 15.9
+else 500

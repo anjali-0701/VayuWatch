@@ -1,0 +1,14 @@
+if $AQICheck/O3 = empty then -1
+else if $AQICheck/O3 < 0 then -1
+else if $AQICheck/O3 <= 50 then 0 + ($AQICheck/O3 - 0) * 50 div 50
+else if $AQICheck/O3 < 51 then 50 + ($AQICheck/O3 - 50) * 1 div 1
+else if $AQICheck/O3 <= 100 then 51 + ($AQICheck/O3 - 51) * 49 div 49
+else if $AQICheck/O3 < 101 then 100 + ($AQICheck/O3 - 100) * 1 div 1
+else if $AQICheck/O3 <= 168 then 101 + ($AQICheck/O3 - 101) * 99 div 67
+else if $AQICheck/O3 < 169 then 200 + ($AQICheck/O3 - 168) * 1 div 1
+else if $AQICheck/O3 <= 208 then 201 + ($AQICheck/O3 - 169) * 99 div 39
+else if $AQICheck/O3 < 209 then 300 + ($AQICheck/O3 - 208) * 1 div 1
+else if $AQICheck/O3 <= 748 then 301 + ($AQICheck/O3 - 209) * 99 div 539
+else if $AQICheck/O3 < 749 then 400 + ($AQICheck/O3 - 748) * 1 div 1
+else if $AQICheck/O3 <= 1000 then 401 + ($AQICheck/O3 - 749) * 99 div 251
+else 500

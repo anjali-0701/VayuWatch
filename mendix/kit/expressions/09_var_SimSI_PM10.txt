@@ -1,0 +1,14 @@
+if $AdjPM10 = empty then -1
+else if $AdjPM10 < 0 then -1
+else if $AdjPM10 <= 50 then 0 + ($AdjPM10 - 0) * 50 div 50
+else if $AdjPM10 < 51 then 50 + ($AdjPM10 - 50) * 1 div 1
+else if $AdjPM10 <= 100 then 51 + ($AdjPM10 - 51) * 49 div 49
+else if $AdjPM10 < 101 then 100 + ($AdjPM10 - 100) * 1 div 1
+else if $AdjPM10 <= 250 then 101 + ($AdjPM10 - 101) * 99 div 149
+else if $AdjPM10 < 251 then 200 + ($AdjPM10 - 250) * 1 div 1
+else if $AdjPM10 <= 350 then 201 + ($AdjPM10 - 251) * 99 div 99
+else if $AdjPM10 < 351 then 300 + ($AdjPM10 - 350) * 1 div 1
+else if $AdjPM10 <= 430 then 301 + ($AdjPM10 - 351) * 99 div 79
+else if $AdjPM10 < 431 then 400 + ($AdjPM10 - 430) * 1 div 1
+else if $AdjPM10 <= 600 then 401 + ($AdjPM10 - 431) * 99 div 169
+else 500

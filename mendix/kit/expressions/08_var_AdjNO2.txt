@@ -1,0 +1,2 @@
+if $AQICheck/NO2 = empty then empty
+else $AQICheck/NO2 * (1 - $AQICheck/CutTraffic div 100)

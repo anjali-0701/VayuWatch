@@ -1,0 +1,52 @@
+Example values for the 'Load example' microflows (from real CPCB seasonal medians).
+Set these attributes with a Change object, then call ACT_AQICheck_Calculate.
+
+== Delhi Winter median  (expected AQI 337.8, Very Poor, dominant PM2.5)
+City = MyFirstModule.City.Delhi
+PM25 = 169.0
+PM10 = 294.9
+NO2 = 57.5
+CO = 1.6
+SO2 = 16.1
+O3 = 37.8
+NH3 = 49.7
+
+== Delhi Monsoon median  (expected AQI 116.4, Moderate, dominant PM10)
+City = MyFirstModule.City.Delhi
+PM25 = 50.6
+PM10 = 124.2
+NO2 = 34.1
+CO = 1.0
+SO2 = 9.9
+O3 = 43.2
+NH3 = 33.4
+
+== Mumbai Winter median  (expected AQI 138.7, Moderate, dominant PM10)
+City = MyFirstModule.City.Mumbai
+PM25 = 68.1
+PM10 = 157.8
+NO2 = 42.2
+CO = 1.6
+SO2 = 14.4
+O3 = 43.0
+NH3 = 19.8
+
+== Bengaluru Summer median  (expected AQI 84.7, Satisfactory, dominant PM10)
+City = MyFirstModule.City.Bengaluru
+PM25 = 35.8
+PM10 = 84.7
+NO2 = 25.9
+CO = 0.9
+SO2 = 4.7
+O3 = 44.7
+NH3 = 17.4
+
+== Chennai Post-monsoon median  (expected AQI 73.1, Satisfactory, dominant PM2.5)
+City = MyFirstModule.City.Chennai
+PM25 = 44.1
+PM10 = 64.3
+NO2 = 17.6
+CO = 0.8
+SO2 = 7.8
+O3 = 31.6
+NH3 = 71.4

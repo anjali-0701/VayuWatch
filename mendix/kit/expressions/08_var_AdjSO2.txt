@@ -1,0 +1,2 @@
+if $AQICheck/SO2 = empty then empty
+else $AQICheck/SO2 * (1 - $AQICheck/CutIndustry div 100)

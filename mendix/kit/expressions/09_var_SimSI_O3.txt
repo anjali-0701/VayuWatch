@@ -1,0 +1,14 @@
+if $AdjO3 = empty then -1
+else if $AdjO3 < 0 then -1
+else if $AdjO3 <= 50 then 0 + ($AdjO3 - 0) * 50 div 50
+else if $AdjO3 < 51 then 50 + ($AdjO3 - 50) * 1 div 1
+else if $AdjO3 <= 100 then 51 + ($AdjO3 - 51) * 49 div 49
+else if $AdjO3 < 101 then 100 + ($AdjO3 - 100) * 1 div 1
+else if $AdjO3 <= 168 then 101 + ($AdjO3 - 101) * 99 div 67
+else if $AdjO3 < 169 then 200 + ($AdjO3 - 168) * 1 div 1
+else if $AdjO3 <= 208 then 201 + ($AdjO3 - 169) * 99 div 39
+else if $AdjO3 < 209 then 300 + ($AdjO3 - 208) * 1 div 1
+else if $AdjO3 <= 748 then 301 + ($AdjO3 - 209) * 99 div 539
+else if $AdjO3 < 749 then 400 + ($AdjO3 - 748) * 1 div 1
+else if $AdjO3 <= 1000 then 401 + ($AdjO3 - 749) * 99 div 251
+else 500

@@ -1,0 +1,9 @@
+if ((if $SimSI_PM10 >= 0 then 1 else 0) +
+(if $SimSI_PM25 >= 0 then 1 else 0) +
+(if $SimSI_NO2 >= 0 then 1 else 0) +
+(if $SimSI_O3 >= 0 then 1 else 0) +
+(if $SimSI_CO >= 0 then 1 else 0) +
+(if $SimSI_SO2 >= 0 then 1 else 0) +
+(if $SimSI_NH3 >= 0 then 1 else 0)) >= 3 and ($SimSI_PM25 >= 0 or $SimSI_PM10 >= 0)
+then max($SimSI_PM10, $SimSI_PM25, $SimSI_NO2, $SimSI_O3, $SimSI_CO, $SimSI_SO2, $SimSI_NH3)
+else -1

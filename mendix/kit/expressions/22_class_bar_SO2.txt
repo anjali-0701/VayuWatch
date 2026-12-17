@@ -1,0 +1,8 @@
+'vw-bar-fill w' + toString(round((if $currentObject/SI_SO2 < 0 then 0 else if $currentObject/SI_SO2 > 500 then 500 else $currentObject/SI_SO2) div 5)) + ' ' +
+(if $currentObject/SI_SO2 < 0 then 'cat-none'
+else if $currentObject/SI_SO2 <= 50 then 'cat-good'
+else if $currentObject/SI_SO2 <= 100 then 'cat-sat'
+else if $currentObject/SI_SO2 <= 200 then 'cat-mod'
+else if $currentObject/SI_SO2 <= 300 then 'cat-poor'
+else if $currentObject/SI_SO2 <= 400 then 'cat-vp'
+else 'cat-sev')

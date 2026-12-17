@@ -1,0 +1,2 @@
+if $AQICheck/PM25 = empty then empty
+else $AQICheck/PM25 * (1 - $AQICheck/CutFine div 100)

@@ -1,0 +1,14 @@
+if $AQICheck/NH3 = empty then -1
+else if $AQICheck/NH3 < 0 then -1
+else if $AQICheck/NH3 <= 200 then 0 + ($AQICheck/NH3 - 0) * 50 div 200
+else if $AQICheck/NH3 < 201 then 50 + ($AQICheck/NH3 - 200) * 1 div 1
+else if $AQICheck/NH3 <= 400 then 51 + ($AQICheck/NH3 - 201) * 49 div 199
+else if $AQICheck/NH3 < 401 then 100 + ($AQICheck/NH3 - 400) * 1 div 1
+else if $AQICheck/NH3 <= 800 then 101 + ($AQICheck/NH3 - 401) * 99 div 399
+else if $AQICheck/NH3 < 801 then 200 + ($AQICheck/NH3 - 800) * 1 div 1
+else if $AQICheck/NH3 <= 1200 then 201 + ($AQICheck/NH3 - 801) * 99 div 399
+else if $AQICheck/NH3 < 1201 then 300 + ($AQICheck/NH3 - 1200) * 1 div 1
+else if $AQICheck/NH3 <= 1800 then 301 + ($AQICheck/NH3 - 1201) * 99 div 599
+else if $AQICheck/NH3 < 1801 then 400 + ($AQICheck/NH3 - 1800) * 1 div 1
+else if $AQICheck/NH3 <= 2400 then 401 + ($AQICheck/NH3 - 1801) * 99 div 599
+else 500
