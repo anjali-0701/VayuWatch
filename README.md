@@ -222,8 +222,6 @@ VayuWatch/
 
 ---
 
-## Team
+## Data source
 
-Built by **Team ACube**: **Anjali**, **Anuhya G** and **Avlokita Pathania**, Department of Computer Science and Business Systems, B.M.S. College of Engineering, Bengaluru.
-
-**Data source:** Central Pollution Control Board, via [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) (Kaggle).
+Central Pollution Control Board, via [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) (Kaggle).
