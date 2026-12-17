@@ -3,8 +3,8 @@ const pptxgen = require("pptxgenjs"), fs = require("fs"), path = require("path")
 const { applyTheme } = require("../vendor/apply_theme.js");
 const A = (f) => path.join(__dirname, "assets", f);
 const SZ = JSON.parse(fs.readFileSync(path.join(__dirname, "sizes.json")));
-const R = JSON.parse(fs.readFileSync(path.join(__dirname, "../../outputs/results.json"));
-const AIS = JSON.parse(fs.readFileSync(path.join(__dirname, "../../outputs/aistudio_results.json")).models;
+const R = JSON.parse(fs.readFileSync(path.join(__dirname, "../../outputs/results.json")));
+const AIS = JSON.parse(fs.readFileSync(path.join(__dirname, "../../outputs/aistudio_results.json"))).models;
 const TEAM = process.argv[2] || "VayuWatch";
 const f1 = (x) => (+x).toFixed(1), f3 = (x) => (+x).toFixed(3), n0 = (x) => Math.round(x).toLocaleString("en-US");
 const BM = R.models[R.best_model];
