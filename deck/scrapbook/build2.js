@@ -45,7 +45,7 @@ s.addText("Urban Atmospheric Risk & Intervention Workstation", { x: 1.25, y: 3.1
 ticket(s, "ticket_pink.png", "estimate · diagnose\nalert · simulate", 1.5, 4.0, 2.8, -4, 12);
 tape(s, 1.2, 5.2, 3.2, 2);
 script(s, "Altair AI Studio 2026.1 + Mendix", 1.25, 5.27, 3.1, 0.55, 2, 12);
-text(s, [{ text: "Anjali · Anuhya G · Avlokita Pathania", options: { bold: true, breakLine: true } }, { text: "Dept. of CSBS, BMSCE · AI Datathon 2026", options: { fontSize: 12, color: "666666" } }], 1.25, 6.2, 4.5, 0.7, { fontSize: 15 });
+text(s, [{ text: "Team ACube: Anjali · Anuhya G · Avlokita Pathania", options: { bold: true, breakLine: true } }, { text: "Dept. of CSBS, BMSCE · AI Datathon 2026", options: { fontSize: 12, color: "666666" } }], 1.25, 6.2, 4.5, 0.7, { fontSize: 15 });
 sheet(s, "paper_grey.jpg", 6.05, 1.25, 6.85, 5.45, -1.2);
 photo(s, "p_command.jpg", 6.45, 1.6, 6.05, 1.0);
 tape(s, 6.0, 1.35, 1.6, -18);
@@ -236,7 +236,7 @@ s.addShape(pres.shapes.OVAL, { x: 1.4, y: 0.8, w: 0.25, h: 0.25, fill: { color: 
 s.addShape(pres.shapes.OVAL, { x: 6.6, y: 0.75, w: 0.25, h: 0.25, fill: { color: "1A1A1A" }, line: { type: "none" }, objectName: "Hole" });
 s.addText("Thank you", { x: 1.1, y: 1.5, w: 6.3, h: 1.2, fontFace: SERIF, fontSize: 60, color: "2B2B2B", isTextBox: true, margin: 0 });
 s.addText("Questions?", { x: 1.15, y: 2.75, w: 5.5, h: 0.6, fontFace: SERIF, fontSize: 26, italic: true, color: "555555", isTextBox: true, margin: 0 });
-s.addText([{ text: "Anjali · Anuhya G · Avlokita Pathania", options: { bold: true, breakLine: true } }, { text: "Dept. of CSBS, BMSCE · AI Datathon 2026", options: { breakLine: true } },
+s.addText([{ text: "Team ACube: Anjali · Anuhya G · Avlokita Pathania", options: { bold: true, breakLine: true } }, { text: "Dept. of CSBS, BMSCE · AI Datathon 2026", options: { breakLine: true } },
   { text: "Code: github.com/anjali-0701/VayuWatch", options: { breakLine: true, color: "1F4E79" } }, { text: "Mendix app: vayuwatch-sandbox.mxapps.io", options: { color: "1F4E79" } }],
   { x: 1.15, y: 3.7, w: 6.2, h: 1.6, fontSize: 15, color: "333333", paraSpaceAfter: 5, isTextBox: true, margin: 0 });
 text(s, "Data: CPCB city_day.csv (Kaggle) · Tools: Altair AI Studio 2026.1, Python, Mendix", 1.15, 5.7, 6.2, 0.5, { fontSize: 11.5, color: "777777" });

@@ -1,4 +1,8 @@
-# VayuWatch 360
+# VayuWatch 360 · Team ACube
+
+**Team ACube:** Anjali · Anuhya G · Avlokita Pathania (Dept. of CSBS, BMSCE)
+
+**Live Mendix app (Track B):** https://vayuwatch-sandbox.mxapps.io
 
 **An integrated ML framework and urban decision-support workstation for air quality estimation, hotspot diagnostics, early deterioration detection and policy intervention simulation.**
 AI Datathon 2026 · Dept. of CSBS, BMSCE · Track A (Altair AI Studio / RapidMiner) · Problem: Air Quality Index
@@ -22,14 +26,14 @@ AI Datathon 2026 · Dept. of CSBS, BMSCE · Track A (Altair AI Studio / RapidMin
 
 ## Submission files (`deliverables/`)
 
-Rename `VayuWatch` to your team name before uploading (format `TeamName_FileType`).
+Final submitted files are named `ACube_*` (`ACube_Process.rmp`, `ACube_Dataset.csv`, `ACube_Dataset_Cleaned.csv`, `ACube_PPT.pptx`). `VayuWatch_*` copies are kept for reference.
 
 | Email requirement | File | Status |
 |---|---|---|
 | 1. RapidMiner / AI Studio process (.rmp) | `VayuWatch_Process.rmp` | Generated and validated as XML. **Open it in AI Studio once before submitting** (see below) |
 | 2. Dataset used, incl. cleaned version | `VayuWatch_Dataset.csv` (original), `VayuWatch_Dataset_Cleaned.csv` | Done |
 | 3. 8–10 slides (PPT or PDF): problem, cleaning, models, results, insights | `VayuWatch_PPT.pptx` (10 slides) + `VayuWatch_PPT.pdf` | Done |
-| 4. Track B (optional): Mendix app link | `VayuWatch_Mendix_Build_Guide.md` | Build kit ready; build in Studio Pro and publish to get the link |
+| 4. Track B (optional): Mendix app link | https://vayuwatch-sandbox.mxapps.io | Built in Mendix Studio Pro 11 and published (calculator, CPCB AQI, calm 3D theme) |
 | Team selection, Google sign-in, upload by team leader | – | Team leader must do this in the form |
 | Deadline Thu 17 Dec 2026, 6:00 PM; demo Fri 18 Dec, 10 AM, CSBS Lab | – | 5-minute demo script in deck speaker notes |
 | Extra | Workstation (`frontend/index.html`), activity log, testing report | Done |
@@ -49,8 +53,9 @@ vayuwatch360/
 ├── rapidminer/make_rmp.py         # generates the AI Studio process
 ├── frontend/template.html         # workstation source
 ├── frontend/build.py              # embeds outputs/dashboard_data.json -> frontend/index.html
+├── deck/scrapbook/build2.js       # final 10-slide scrapbook deck (blueprint structure)
 ├── deck/build_deck.js             # builds the PPTX from results.json (deck/vendor: Apache-2.0 theme helper)
-├── mendix/                        # Track B build guide + expression generator
+├── mendix/                        # Track B: build guide, kit (theme, 41 verified expressions), generator
 ├── .vscode/                       # tasks, debug configs, recommended extensions
 ├── tests/test_vayuwatch.py        # 22 pipeline tests
 ├── tests/test_ui.py               # 7 browser tests (Playwright + Chrome)
