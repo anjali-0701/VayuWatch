@@ -131,21 +131,26 @@ s.addNotes("This is the RapidMiner process (VayuWatch_Process.rmp). Highlight th
 pres.addSection({ title: "Results" });
 s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "Results" });
 kicker(s, "Models compared");
-title(s, `${best} gives the lowest error`, `Same-day AQI estimation from observed pollutants · test set n = ${n0(BM.test.n)} · chosen on 5-fold CV`);
-const names = Object.keys(R.models);
+const AIS = JSON.parse(fs.readFileSync(path.join(ROOT, "outputs/aistudio_results.json"))).models;
+const aisNames = Object.keys(AIS);
+const pyName = { "Linear Regression": "Linear Regression", "Decision Tree": "Decision Tree", "Random Forest": "Random Forest", "Gradient Boosted Trees": "Gradient Boosting" };
+title(s, "Gradient Boosting wins in both tools", `Same-day AQI estimation · 80/20 test split · Altair AI Studio results, cross-checked in Python (test n = ${n0(BM.test.n)})`);
 s.addChart(pres.charts.BAR, [
-  { name: "MAE", labels: names, values: names.map((n) => +f1(R.models[n].test.MAE)) },
-  { name: "RMSE", labels: names, values: names.map((n) => +f1(R.models[n].test.RMSE)) }],
-  { x: 0.6, y: 1.8, w: 7.3, h: 4.9, barDir: "bar", barGrouping: "clustered", chartColors: [HEX.accent2, HEX.accent3], showValue: true, dataLabelFormatCode: "0.0", dataLabelPosition: "outEnd",
-    showLegend: true, legendPos: "b", showTitle: true, title: "Test error (AQI points, lower is better)", catAxisOrientation: "maxMin", barGapWidthPct: 60, ...axisOpts(), objectName: "Model error chart" });
-const rows = [["Model", "R² test", "R² CV", "MAE"]].concat(names.map((n) => [n, f3(R.models[n].test.R2), f3(R.models[n].cv5.R2), f1(R.models[n].test.MAE)]));
-s.addTable(rows.map((r, i) => r.map((v) => ({ text: v, options: { bold: i === 0 || r[0] === best, color: i === 0 ? HEX.lt2 : (r[0] === best ? HEX.accent1 : HEX.lt1), fill: { color: i === 0 ? HEX.dk1 : HEX.dk2 }, fontSize: 13 } }))),
-  { x: 8.2, y: 1.85, w: 4.55, colW: [1.9, 0.9, 0.9, 0.85], rowH: 0.42, border: { type: "solid", color: "1F3346", pt: 0.75 }, objectName: "Metrics table" });
-card(s, 8.2, 4.25, 4.55, 2.45, "Insight card");
+  { name: "MAE", labels: aisNames, values: aisNames.map((n) => +f1(AIS[n].MAE)) },
+  { name: "RMSE", labels: aisNames, values: aisNames.map((n) => +f1(AIS[n].RMSE)) }],
+  { x: 0.6, y: 1.8, w: 6.5, h: 4.95, barDir: "bar", barGrouping: "clustered", chartColors: [HEX.accent2, HEX.accent3], showValue: true, dataLabelFormatCode: "0.0", dataLabelPosition: "outEnd",
+    showLegend: true, legendPos: "b", showTitle: true, title: "Altair AI Studio test error (AQI points, lower is better)", catAxisOrientation: "maxMin", barGapWidthPct: 60, ...axisOpts(), objectName: "Model error chart" });
+const rows = [["Model", "AI Studio RMSE", "AI Studio sq. corr.", "Python RMSE", "Python R²"]].concat(aisNames.map((n) =>
+  [n, f1(AIS[n].RMSE), f3(AIS[n].squared_correlation), f1(R.models[pyName[n]].test.RMSE), f3(R.models[pyName[n]].test.R2)]));
+const isBest = (r) => r[0] === "Gradient Boosted Trees";
+s.addTable(rows.map((r, i) => r.map((v) => ({ text: v, options: { bold: i === 0 || isBest(r), color: i === 0 ? HEX.lt2 : (isBest(r) ? HEX.accent1 : HEX.lt1), fill: { color: i === 0 ? HEX.dk1 : HEX.dk2 }, fontSize: 12, valign: "middle" } }))),
+  { x: 7.35, y: 1.85, w: 5.4, colW: [1.75, 0.95, 1.0, 0.85, 0.85], rowH: 0.45, border: { type: "solid", color: "1F3346", pt: 0.75 }, objectName: "Metrics table" });
+card(s, 7.35, 4.6, 5.4, 1.85, "Insight card");
 s.addText([{ text: "Why trees win", options: { bold: true, color: C.accent1, breakLine: true, fontSize: 15 } },
-  { text: "AQI is the maximum of pollutant sub-indices, a non-linear rule. Linear regression cannot represent the max; tree ensembles can. ", options: { fontSize: 13, color: C.background1, breakLine: true } },
-  { text: `For reference, the CPCB formula applied to daily values gives R² ${f3(R.formula_vs_dataset.R2)}, because official AQI uses hourly averages.`, options: { fontSize: 13, color: C.background2 } }],
-  { x: 8.45, y: 4.4, w: 4.1, h: 2.2, valign: "top", isTextBox: true, margin: 0 });
+  { text: "AQI is the maximum of pollutant sub-indices, a non-linear rule that straight-line regression cannot represent. ", options: { fontSize: 13, color: C.background1, breakLine: true } },
+  { text: "Both tools rank Gradient Boosting first; small differences come from each tool's own implementation and imputation.", options: { fontSize: 13, color: C.background2 } }],
+  { x: 7.6, y: 4.72, w: 4.95, h: 1.65, valign: "top", isTextBox: true, margin: 0 });
+s.addNotes(`AI Studio numbers come from the team's run of VayuWatch_Process.rmp in Altair AI Studio 2026.1.1. Python cross-check uses the same split ratio and seed. Squared correlation (AI Studio) is close to, but not the same as, R².`);
 
 // ---------------- 6 Validation
 s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "Results" });
@@ -218,7 +223,7 @@ if (fs.existsSync(shot)) s.addImage({ path: shot, x: 0.6, y: 1.8, w: 6.9, h: 3.8
 else card(s, 0.6, 1.8, 6.9, 3.88, "Screenshot slot");
 s.addText("Policy simulator: cut traffic, fine-PM, dust or industrial pollutants by a chosen % and the AQI is recomputed with the published CPCB sub-index formula. It is a transparent sensitivity estimate, not a guaranteed outcome.",
   { x: 0.6, y: 5.85, w: 6.9, h: 1.0, fontSize: 13, color: C.background2, isTextBox: true, margin: 0, valign: "top" });
-bullets(s, [[{ text: "Best model: ", b: true }, { text: `${best}, R² ${f3(BM.test.R2)}, MAE ${f1(BM.test.MAE)} AQI points.` }],
+bullets(s, [[{ text: "Best model: ", b: true }, { text: `Gradient Boosting: AI Studio RMSE ${f1(AIS["Gradient Boosted Trees"].RMSE)}, Python R² ${f3(BM.test.R2)}.` }],
   [{ text: "Act on PM2.5 first ", b: true }, { text: "in Delhi and Chennai; road dust (PM10) in Mumbai and Bengaluru." }],
   [{ text: "Plan for the season: ", b: true }, { text: "Delhi's post-monsoon and winter peaks recur every year." }],
   [{ text: "Alert on change, not only level: ", b: true }, { text: "the 30-record z-score caught festival and episode spikes in every city." }],

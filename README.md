@@ -11,7 +11,8 @@ AI Datathon 2026 · Dept. of CSBS, BMSCE · Track A (Altair AI Studio / RapidMin
 |---|---|
 | Dataset | CPCB `city_day.csv`: 29,531 rows, 26 cities, 2015-01-01 to 2020-07-01 |
 | Modelling subset | Delhi, Bengaluru, Mumbai, Chennai: 8,036 rows → **6,568** with AQI |
-| Best model (chosen on 5-fold CV RMSE) | **Gradient Boosting**: test R² 0.936, MAE 17.3, RMSE 26.6 |
+| Best model (chosen on 5-fold CV RMSE) | **Gradient Boosting**: test R² 0.936, MAE 17.3, RMSE 26.6 (Python) |
+| Altair AI Studio run (2026.1.1) | GBT RMSE 27.9 · DT 33.3 · RF 34.1 · LR 36.9 (squared correlation 0.931 / 0.903 / 0.918 / 0.881) |
 | Out-of-time test (train 2015–18, test 2019–20) | R² 0.937, MAE 14.9 |
 | Leave-one-city-out | R² 0.01–0.58 (a city needs its own training data) |
 | AQI category accuracy | 79.8 % |

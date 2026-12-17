@@ -1,0 +1,10 @@
+{
+ "source": "Altair AI Studio Educational 2026.1.1, VayuWatch_Process.rmp, 80/20 shuffled split (seed 42), run by the team on 17 Dec 2026",
+ "note": "squared_correlation is AI Studio's metric (square of Pearson r); it is close to, but not the same as, R2",
+ "models": {
+  "Linear Regression":      {"RMSE": 36.897, "MAE": 24.921, "correlation": 0.939, "squared_correlation": 0.881},
+  "Decision Tree":          {"RMSE": 33.321, "MAE": 21.631, "correlation": 0.950, "squared_correlation": 0.903},
+  "Random Forest":          {"RMSE": 34.055, "MAE": 24.260, "correlation": 0.958, "squared_correlation": 0.918},
+  "Gradient Boosted Trees": {"RMSE": 27.900, "MAE": 17.997, "correlation": 0.965, "squared_correlation": 0.931}
+ }
+}
