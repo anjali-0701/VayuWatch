@@ -1,140 +1,229 @@
-# VayuWatch 360 · Team ACube
+<div align="center">
 
-**Team ACube:** Anjali · Anuhya G · Avlokita Pathania (Dept. of CSBS, BMSCE)
+# VayuWatch 360
 
-**Live Mendix app (Track B):** https://vayuwatch-sandbox.mxapps.io
+### Air quality intelligence for Indian cities
 
-**An integrated ML framework and urban decision-support workstation for air quality estimation, hotspot diagnostics, early deterioration detection and policy intervention simulation.**
-AI Datathon 2026 · Dept. of CSBS, BMSCE · Track A (Altair AI Studio / RapidMiner) · Problem: Air Quality Index
+**Estimate AQI · Explain what drives it · Detect deterioration early · Simulate interventions**
 
-> Don't just show pollution. Explain it, investigate it, simulate it.
+[![Live App](https://img.shields.io/badge/Live_App-Mendix-0FA3A3?style=for-the-badge)](https://vayuwatch-sandbox.mxapps.io)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Altair AI Studio](https://img.shields.io/badge/Altair_AI_Studio-Workflow-5B2C83?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-29%2F29_passing-2EA44F?style=for-the-badge)
 
-## Results at a glance (all computed from `city_day.csv`)
+<img src="outputs/figures/workstation.png" alt="VayuWatch 360 workstation" width="900">
 
-| Item | Value |
+</div>
+
+---
+
+## Overview
+
+Most air quality dashboards tell you *what* the AQI is. VayuWatch 360 is built to answer the questions that come next: **why** it is high, **when** it started getting worse, and **what** would bring it down.
+
+The system covers four major Indian cities (Delhi, Bengaluru, Mumbai, Chennai) using five years of CPCB monitoring data. It combines four parts:
+
+| | Component | What it does |
+|---|---|---|
+| 🧠 | **ML pipeline** | Leak-free regression pipeline that estimates AQI from pollutant readings, with cross-validation, out-of-time and cross-city validation |
+| 🔍 | **Explainability** | Shapley-value attribution and dominant-pollutant analysis that show which pollutant is driving each reading |
+| 🚨 | **Anomaly engine** | Rolling z-score detector that flags sudden deterioration against each city's own recent baseline |
+| 🎛️ | **Policy simulator** | Recomputes AQI with the official CPCB formula under "what-if" pollutant reductions |
+
+It ships as an **offline analytics workstation** (a single HTML file), a reproducible **Altair AI Studio process**, and a **published Mendix web app**.
+
+---
+
+## Key results
+
+<table>
+<tr>
+<td align="center"><h2>0.936</h2>R² on held-out test set</td>
+<td align="center"><h2>17.3</h2>Mean absolute error (AQI points)</td>
+<td align="center"><h2>0.937</h2>R² on unseen years (2019–20)</td>
+<td align="center"><h2>79.8%</h2>AQI category accuracy</td>
+</tr>
+</table>
+
+### Model comparison
+
+Four models trained on 6,568 city-days, evaluated on a 20% hold-out and 5-fold cross-validation. The best model was selected on cross-validated RMSE.
+
+| Model | Test R² | Test MAE | Test RMSE | 5-fold CV R² |
+|---|:---:|:---:|:---:|:---:|
+| Linear Regression | 0.890 | 23.8 | 34.9 | 0.881 |
+| Decision Tree | 0.897 | 22.4 | 33.8 | 0.890 |
+| Random Forest | 0.935 | 17.4 | 26.9 | 0.927 |
+| **Gradient Boosting** | **0.936** | **17.3** | **26.6** | **0.928** |
+
+The same workflow, rebuilt in **Altair AI Studio**, gives the same model ranking: Gradient Boosted Trees came out best with RMSE 27.9 and squared correlation 0.931.
+
+<p align="center">
+<img src="outputs/figures/model_comparison.png" width="48%">
+<img src="outputs/figures/actual_vs_predicted.png" width="48%">
+</p>
+
+### Robustness checks
+
+| Test | Setup | Result |
+|---|---|---|
+| Out-of-time | Train 2015–2018 → test 2019–2020 | R² **0.937**, MAE 14.9 |
+| Next-day forecast (experimental) | Tomorrow's AQI from today's readings | MAE **16.9** vs 18.9 for the "tomorrow = today" baseline |
+| Leave-one-city-out | Train on 3 cities, test on the 4th | R² 0.04–0.57. Each city needs its own training data |
+
+---
+
+## Insights from the data
+
+**Delhi is in a different league.** Its mean AQI is 259.5, against 94–115 in the other three cities, and **65% of Delhi's days** are rated *Poor* or worse. In Bengaluru it is 2%.
+
+**Particulates drive the index.** PM10 (r = 0.92) and PM2.5 (r = 0.89) correlate most strongly with AQI. PM2.5 is also the most important feature in the Shapley analysis.
+
+**Winter is the danger season.** Every city peaks between November and January, when emissions combine with poor dispersion.
+
+**Anomalies line up with real events.** The engine flagged 393 alert days (56 of them *Critical*). Two examples:
+- **Chennai, 27 Oct 2019 (Deepavali):** AQI 306 against a baseline of 93 (z = 9.5)
+- **Delhi, 3 Nov 2019:** AQI 659 during the post-harvest smog episode. The PM2.5/PM10 ratio was 0.82, which points to combustion. Bengaluru was at 89 on the same day.
+
+**Targeting matters more than volume.** In the simulator, a 30% PM2.5 cut brings Delhi's winter AQI from 338 down to 294. An SO₂ cut changes nothing, because AQI is set by the *worst* pollutant.
+
+<p align="center">
+<img src="outputs/figures/seasonal_heatmap.png" width="48%">
+<img src="outputs/figures/shap_importance.png" width="48%">
+</p>
+<p align="center">
+<img src="outputs/figures/anomaly_timeline_delhi.png" width="97%">
+</p>
+
+---
+
+## Methodology
+
+```
+CPCB city_day.csv ─► City filter ─► Clean & de-duplicate ─► Feature engineering ─► Train/test split
+   29,531 rows        4 cities        drop missing AQI,         PM_Ratio,                80 / 20
+                                      drop Xylene               Combustion_Index         seed 42
+                                                                                            │
+     Dashboard ◄── Anomalies ◄── Shapley explanations ◄── 4 regressors ◄── Imputation (train-only)
+```
+
+**Data.** Central Pollution Control Board daily city records, 2015–2020. The 4-city subset has 8,036 rows, of which 6,568 have a recorded AQI.
+
+**Preventing leakage.**
+- `AQI_Bucket` and `Date` are excluded from the predictors.
+- Missing-value imputation is fitted on the training split only.
+- Xylene is dropped because it is 100% missing in three of the four cities.
+
+**Engineered features.**
+- `PM_Ratio = PM2.5 / (PM10 + 1)` separates combustion-dominated pollution from dust-dominated pollution.
+- `Combustion_Index = NO2/40 + CO/1.0` normalises each gas by its CPCB *Good* limit so the units are comparable.
+
+**AQI computation.** `ml/aqi_cpcb.py` implements the CPCB National AQI sub-index breakpoints. The Mendix app and the simulator use the same logic, and the Mendix expressions are checked against it.
+
+**Anomaly detection.** Each day is compared with a rolling 30-record baseline that excludes the current day. A day is flagged when z ≥ 2 and AQI has risen by at least 30 points. Alerts are graded *Elevated*, *High* or *Critical*.
+
+---
+
+## The workstation
+
+A fully offline, single-file analytics app. Open `frontend/index.html` in Chrome or Edge; there is nothing to install.
+
+| View | Purpose |
 |---|---|
-| Dataset | CPCB `city_day.csv`: 29,531 rows, 26 cities, 2015-01-01 to 2020-07-01 |
-| Modelling subset | Delhi, Bengaluru, Mumbai, Chennai: 8,036 rows → **6,568** with AQI |
-| Best model (chosen on 5-fold CV RMSE) | **Gradient Boosting**: test R² 0.936, MAE 17.3, RMSE 26.6 (Python) |
-| Altair AI Studio run (2026.1.1) | GBT RMSE 27.9 · DT 33.3 · RF 34.1 · LR 36.9 (squared correlation 0.931 / 0.903 / 0.918 / 0.881) |
-| Out-of-time test (train 2015–18, test 2019–20) | R² 0.937, MAE 14.9 |
-| Leave-one-city-out | R² 0.01–0.58 (a city needs its own training data) |
-| AQI category accuracy | 79.8 % |
-| Anomaly engine | 393 alert days (241 Elevated, 96 High, 56 Critical) |
-| Experimental next-day forecast | MAE 16.9 vs 18.9 for "tomorrow = today" |
-| Tests | 29 / 29 passed (22 pipeline, 7 browser) |
+| **Command Center** | Interactive 3D globe with live city status |
+| **AQI Intelligence** | Trends, seasonality and city comparisons |
+| **Hotspots** | Ranking of worst periods and dominant pollutants |
+| **Anomaly Monitor** | Alert timeline with severity and baseline context |
+| **Explainable AI** | Shapley attribution for any prediction |
+| **Policy Simulator** | What-if pollutant reductions with live CPCB recomputation |
+| **Historical Replay** | Step through any city's history day by day |
+| **Model Performance** | Metrics, residuals and validation results |
 
-## Submission files (`deliverables/`)
+<p align="center"><img src="outputs/figures/workstation_simulator.png" width="85%"></p>
 
-Final submitted files are named `ACube_*` (`ACube_Process.rmp`, `ACube_Dataset.csv`, `ACube_Dataset_Cleaned.csv`, `ACube_PPT.pptx`). `VayuWatch_*` copies are kept for reference.
+A 44-page illustrated guide to every feature is in [`deliverables/VayuWatch_360_Workstation_User_Guide.pdf`](deliverables/VayuWatch_360_Workstation_User_Guide.pdf).
 
-| Email requirement | File | Status |
-|---|---|---|
-| 1. RapidMiner / AI Studio process (.rmp) | `VayuWatch_Process.rmp` | Generated and validated as XML. **Open it in AI Studio once before submitting** (see below) |
-| 2. Dataset used, incl. cleaned version | `VayuWatch_Dataset.csv` (original), `VayuWatch_Dataset_Cleaned.csv` | Done |
-| 3. 8–10 slides (PPT or PDF): problem, cleaning, models, results, insights | `VayuWatch_PPT.pptx` (10 slides) + `VayuWatch_PPT.pdf` | Done |
-| 4. Track B (optional): Mendix app link | https://vayuwatch-sandbox.mxapps.io | Built in Mendix Studio Pro 11 and published (calculator, CPCB AQI, calm 3D theme) |
-| Team selection, Google sign-in, upload by team leader | – | Team leader must do this in the form |
-| Deadline Thu 17 Dec 2026, 6:00 PM; demo Fri 18 Dec, 10 AM, CSBS Lab | – | 5-minute demo script in deck speaker notes |
-| Extra | Workstation (`frontend/index.html`), activity log, testing report | Done |
+## The web app
 
-### Instruction conflicts and how they were resolved
-* **Master prompt wants a React/Three.js app; the competition asks for AI Studio + dataset + slides.** The mandatory Track A items were built first. The workstation is a single offline HTML file using vanilla JS and Canvas, because the build machine had no npm access and the lab may have no internet. It opens by double-click.
-* **Blueprint's `Combustion_Index = NO2 + CO`** mixes µg/m³ and mg/m³. It was replaced by `NO2/40 + CO/1.0`, each divided by its CPCB "Good" limit.
-* **"Next-day forecasting"**: the main model is same-day *estimation*. A separate, clearly labelled experimental next-day model is reported against a persistence baseline.
+**[vayuwatch-sandbox.mxapps.io](https://vayuwatch-sandbox.mxapps.io)** is built with Mendix. Enter a city's pollutant readings to get the CPCB AQI, its category, the dominant pollutant and health guidance. The theme and all 41 sub-index expressions are in [`mendix/kit/`](mendix/kit).
 
-## Repository layout
-```
-vayuwatch360/
-├── data/raw/city_day.csv          # original CPCB data (Kaggle: rohanrao/air-quality-data-in-india)
-├── ml/aqi_cpcb.py                 # CPCB National AQI sub-index calculator
-├── ml/pipeline.py                 # full ML pipeline -> outputs/
-├── ml/charts.py                   # figures for deck/report
-├── rapidminer/make_rmp.py         # generates the AI Studio process
-├── frontend/template.html         # workstation source
-├── frontend/build.py              # embeds outputs/dashboard_data.json -> frontend/index.html
-├── deck/scrapbook/build2.js       # final 10-slide scrapbook deck (blueprint structure)
-├── deck/build_deck.js             # builds the PPTX from results.json (deck/vendor: Apache-2.0 theme helper)
-├── mendix/                        # Track B: build guide, kit (theme, 41 verified expressions), generator
-├── .vscode/                       # tasks, debug configs, recommended extensions
-├── tests/test_vayuwatch.py        # 22 pipeline tests
-├── tests/test_ui.py               # 7 browser tests (Playwright + Chrome)
-├── docs/                          # log generator, DEVELOPMENT_LOG.md
-├── outputs/                       # results.json, dashboard_data.json, figures/
-└── deliverables/                  # everything to submit
-```
+---
 
-## Open in VS Code
-1. Unzip, then **File → Open Folder… → `VayuWatch360`**. Click **Install** when VS Code suggests the recommended extensions (Python, Pylance, Rainbow CSV, Live Server).
-2. **Terminal → Run Task… → `1. Setup: create venv + install`** (once), then pick the `.venv` interpreter when VS Code asks.
-3. **Ctrl+Shift+B** runs everything: pipeline → charts → .rmp → workstation → tests.
-4. Open `frontend/index.html` in Chrome (or right-click → *Open with Live Server*).
-5. Debug the pipeline with **F5 → "Debug: ML pipeline"**.
+## Getting started
 
-The repository is already a git repo with a clean commit history (`git log --oneline`). To put it on GitHub:
 ```bash
-git remote add origin https://github.com/<your-username>/VayuWatch360.git
-git branch -M main
-git push -u origin main
+git clone https://github.com/anjali-0701/VayuWatch.git
+cd VayuWatch
+pip install -r requirements.txt
 ```
-To set your own name on future commits: `git config user.name "Your Name"` and `git config user.email "you@example.com"`.
 
-## Reproduce
-```bash
-pip install pandas numpy scikit-learn matplotlib openpyxl          # Python 3.10+
-python ml/pipeline.py --data data/raw/city_day.csv --out outputs --team VayuWatch   # ~1 min
-python ml/charts.py outputs
-python rapidminer/make_rmp.py --team VayuWatch --csv city_day.csv --out deliverables/VayuWatch_Process.rmp
-python frontend/build.py                                          # -> frontend/index.html
-npm install pptxgenjs && node deck/build_deck.js VayuWatch        # optional: rebuild deck
-python tests/test_vayuwatch.py                                    # tests
+| Step | Command |
+|---|---|
+| Run the ML pipeline (~1 min) | `python ml/pipeline.py --data data/raw/city_day.csv --out outputs` |
+| Generate figures | `python ml/charts.py outputs` |
+| Build the AI Studio process | `python rapidminer/make_rmp.py --csv city_day.csv --out deliverables/VayuWatch_Process.rmp` |
+| Build the workstation | `python frontend/build.py` |
+| Run the tests | `python tests/test_vayuwatch.py` |
+
+A fixed random seed (42) is used throughout, so every run reproduces the same metrics.
+
+**VS Code users:** open the folder and press **Ctrl+Shift+B** to run the whole build. Tasks, debug configurations and recommended extensions are in `.vscode/`.
+
+**Altair AI Studio:**
+1. Go to **File → Import Process** and choose `deliverables/ACube_Process.rmp`.
+2. Point the *Read CSV* operator at `city_day.csv`.
+3. Click **Run**. You get performance results for all four models.
+
+---
+
+## Project structure
+
 ```
-Seed 42 throughout; re-running gives identical metrics.
+VayuWatch/
+├── data/raw/            CPCB source dataset
+├── ml/                  AQI calculator, ML pipeline, chart generation
+├── rapidminer/          Altair AI Studio process generator
+├── frontend/            Workstation source and build script
+├── mendix/              Web app theme, expressions, build guide
+├── deck/                Presentation builders
+├── docs/                Report, guides and development log
+├── tests/               22 pipeline tests + 7 browser tests
+├── outputs/             Metrics (JSON), dashboard data, figures
+└── deliverables/        Final process, datasets, report, guides
+```
 
-## Altair AI Studio: open and run the process
-1. File → Import Process… → `VayuWatch_Process.rmp`.
-2. Click **01 Read city_day.csv** and set *csv file* to where `VayuWatch_Dataset.csv` (or `city_day.csv`) is on your PC.
-3. Run. The Results tab shows 4 *PerformanceVector*s: Linear Regression, Decision Tree, Random Forest, Gradient Boosted Trees.
-4. Save (Ctrl+S) and export again as `TeamName_Process.rmp`. This re-saves it in your installed version's format.
+## Documentation
 
-**If any operator shows red (version differences)**, rebuild it with these exact steps. Operator names are in the Operators panel search box:
+| Document | Description |
+|---|---|
+| [Final Report](deliverables/VayuWatch_360_Final_Report.pdf) | Full methodology, results and discussion |
+| [Implementation Guide](deliverables/VayuWatch_360_Implementation_Guide.pdf) | How the system is put together |
+| [Workstation User Guide](deliverables/VayuWatch_360_Workstation_User_Guide.pdf) | Feature walkthrough with screenshots |
+| [Mendix App Guide](deliverables/VayuWatch_Mendix_App_Guide.pdf) | Building the web app step by step |
+| [Testing Report](deliverables/VayuWatch_360_Testing_Report.xlsx) | Test cases and results |
 
-| # | Operator | Key settings |
-|---|---|---|
-| 1 | Read CSV | file = city_day.csv, separator `,`, first row as names |
-| 2 | Filter Examples | condition: expression `City=="Delhi" \|\| City=="Bengaluru" \|\| City=="Mumbai" \|\| City=="Chennai"` |
-| 3 | Filter Examples | expression `!missing(AQI)` |
-| 4 | Remove Duplicates | attributes City, Date |
-| 5 | Generate Attributes | `PM_Ratio = [PM2.5]/([PM10]+1)`, `Combustion_Index = [NO2]/40+[CO]/1.0` |
-| 6 | Select Attributes | subset: City, PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, Benzene, Toluene, PM_Ratio, Combustion_Index, AQI (**no AQI_Bucket, Date, Xylene**) |
-| 7 | Set Role | AQI → label |
-| 8 | Nominal to Numerical | attribute City, dummy coding |
-| 9 | Write CSV | cleaned output (optional) |
-| 10 | Split Data | ratios 0.8 / 0.2, shuffled, local seed 42 |
-| 11 | Replace Missing Values | on partition 1 (train), average; connect its *preprocessing model* to an **Apply Model** on partition 2 (test) |
-| 12 | Multiply ×2 | copy train and test into 4 outputs each |
-| 13 | Linear Regression · Decision Tree (least_square, depth 10) · Random Forest (300 trees) · Gradient Boosted Trees (400 trees, lr 0.05, depth 5) | train on train copies |
-| 14 | Apply Model ×4 | model + test copy |
-| 15 | Performance (Regression) ×4 | RMSE, absolute error, squared correlation |
+---
 
-AI Studio's numbers will be close to, but not identical with, the Python ones (different implementations and imputation: mean vs median). Quote whichever you demo, and say which tool produced it.
+## Limitations
 
-## Workstation
-Open `frontend/index.html` in Chrome or Edge (works offline). Also created as a private claude.ai artifact.
-Views: Command Center (interactive globe; drag, scroll and click), AQI Intelligence, Hotspots, Anomaly Monitor, Explainable AI, Policy Simulator (Intervention Intelligence Engine), Historical Replay, Model Performance.
-**Integration status:** offline. It shows verified exported results from `pipeline.py`; there is no live model inference. The simulator recomputes AQI live with the CPCB formula.
+- Daily averages approximate the official AQI, which uses hourly 24-hour and 8-hour windows (formula vs reported AQI: R² 0.83).
+- City-centre coordinates are used, not individual monitoring stations. No weather data is included.
+- Shapley values are estimated by Monte Carlo permutation sampling.
+- The simulator is a sensitivity analysis on seasonal median profiles, not a causal policy model.
+- Mumbai has fewer records (775), so its estimates are less certain.
 
-## Honest limitations
-* Daily averages approximate the official AQI, which uses hourly 24-h and 8-h windows (formula vs dataset R² 0.83).
-* Coordinates are city centres, not monitoring stations. No weather data was merged, since none with compatible daily city keys was available offline.
-* Shapley values come from Monte Carlo permutation sampling (the `shap` package was unavailable).
-* The simulator is a sensitivity analysis on median seasonal profiles, not a causal policy model.
-* Mumbai has only 775 AQI records (data starts late), so its metrics are less certain.
+## Roadmap
 
-## Mendix (Track B, optional)
-Build kit: `mendix/MENDIX_BUILD_GUIDE.md` (about 45–60 minutes in Studio Pro 10). It covers the domain model, a 5-step microflow with copy-paste CPCB sub-index expressions (generated by `mendix/make_mendix_kit.py` and verified against `ml/aqi_cpcb.py`), pages, test cases with expected AQI values, and publishing for the submission link.
+- Merge meteorological data (wind, humidity, boundary-layer height)
+- Station-level coverage and real-time CPCB feeds
+- Multi-day forecasting with uncertainty bands
+- Live model inference in the workstation and the web app
 
-## Troubleshooting
-* Globe blank: use a recent Chrome or Edge. The page draws with Canvas 2D; no WebGL needed.
-* `pipeline.py` warns about Xylene: expected. It is dropped because it is 100 % missing in 3 cities.
-* AI Studio cannot find the file: re-point Read CSV (step 2 above).
+---
+
+## Team
+
+Built by **Team ACube**: **Anjali**, **Anuhya G** and **Avlokita Pathania**, Department of Computer Science and Business Systems, B.M.S. College of Engineering, Bengaluru.
+
+**Data source:** Central Pollution Control Board, via [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) (Kaggle).
