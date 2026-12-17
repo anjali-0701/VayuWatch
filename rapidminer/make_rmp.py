@@ -40,6 +40,10 @@ def main():
     op("read_csv", "01 Read city_day.csv", 45, 34, [("csv_file", a.csv), ("column_separators", ","), ("trim_lines", "false"),
        ("use_quotes", "true"), ("quotes_character", '"'), ("first_row_as_names", "true"), ("encoding", "UTF-8"),
        ("date_format", "yyyy-MM-dd"), ("read_not_matching_values_as_missings", "true")])
+    # 1b Force pollutant columns to numbers (Read CSV guesses types from early rows, where PM10 is often blank)
+    op("parse_numbers", "01b Parse Numbers", 112, 136, [("attribute_filter_type", "subset"),
+       ("attributes", "PM2.5|PM10|NO|NO2|NOx|NH3|CO|SO2|O3|Benzene|Toluene|Xylene|AQI"), ("include_special_attributes", "false"),
+       ("decimal_character", "."), ("grouped_digits", "false")])
     # 2 Filter cities
     op("filter_examples", "02 Filter 4 Cities", 179, 34, [("condition_class", "expression"),
        ("parameter_expression", 'City=="Delhi" || City=="Bengaluru" || City=="Mumbai" || City=="Chennai"'), ("invert_filter", "false")])
@@ -88,10 +92,10 @@ def main():
         c(f"14{'abcd'[i]} Apply {name[4:]}", "labelled data", f"15{'abcd'[i]} Performance {name[4:]}", "labelled data")
         c(f"15{'abcd'[i]} Performance {name[4:]}", "performance", "Process", f"result {i + 1}")
 
-    chain = ["01 Read city_day.csv", "02 Filter 4 Cities", "03 Keep Rows With AQI", "04 Remove Duplicates", "05 Feature Engineering",
+    chain = ["01 Read city_day.csv", "01b Parse Numbers", "02 Filter 4 Cities", "03 Keep Rows With AQI", "04 Remove Duplicates", "05 Feature Engineering",
              "06 Select Features (drop AQI_Bucket)", "07 Set Role AQI = label", "08 City One-Hot"]
     for x, y in zip(chain, chain[1:]):
-        c(x, "output" if x.startswith("01") else "example set output", y, "example set input")
+        c(x, "output" if x == "01 Read city_day.csv" else "example set output", y, "example set input")
     c("08 City One-Hot", "example set output", "09 Write Cleaned Dataset", "input")
     c("09 Write Cleaned Dataset", "through", "10 Split 80-20", "example set")
     c("10 Split 80-20", "partition 1", "11 Impute (train stats only)", "example set input")

@@ -22,6 +22,13 @@
         <parameter key="date_format" value="yyyy-MM-dd"/>
         <parameter key="read_not_matching_values_as_missings" value="true"/>
       </operator>
+      <operator activated="true" class="parse_numbers" compatibility="10.1.000" expanded="true" height="82" name="01b Parse Numbers" width="90" x="112" y="136">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="PM2.5|PM10|NO|NO2|NOx|NH3|CO|SO2|O3|Benzene|Toluene|Xylene|AQI"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="decimal_character" value="."/>
+        <parameter key="grouped_digits" value="false"/>
+      </operator>
       <operator activated="true" class="filter_examples" compatibility="10.1.000" expanded="true" height="82" name="02 Filter 4 Cities" width="90" x="179" y="34">
         <parameter key="condition_class" value="expression"/>
         <parameter key="parameter_expression" value="City==&quot;Delhi&quot; || City==&quot;Bengaluru&quot; || City==&quot;Mumbai&quot; || City==&quot;Chennai&quot;"/>
@@ -169,7 +176,8 @@
       <connect from_op="12b Copy Test" from_port="output 4" to_op="14d Apply Gradient Boosted Trees" to_port="unlabelled data"/>
       <connect from_op="14d Apply Gradient Boosted Trees" from_port="labelled data" to_op="15d Performance Gradient Boosted Trees" to_port="labelled data"/>
       <connect from_op="15d Performance Gradient Boosted Trees" from_port="performance" to_port="result 4"/>
-      <connect from_op="01 Read city_day.csv" from_port="output" to_op="02 Filter 4 Cities" to_port="example set input"/>
+      <connect from_op="01 Read city_day.csv" from_port="output" to_op="01b Parse Numbers" to_port="example set input"/>
+      <connect from_op="01b Parse Numbers" from_port="example set output" to_op="02 Filter 4 Cities" to_port="example set input"/>
       <connect from_op="02 Filter 4 Cities" from_port="example set output" to_op="03 Keep Rows With AQI" to_port="example set input"/>
       <connect from_op="03 Keep Rows With AQI" from_port="example set output" to_op="04 Remove Duplicates" to_port="example set input"/>
       <connect from_op="04 Remove Duplicates" from_port="example set output" to_op="05 Feature Engineering" to_port="example set input"/>
